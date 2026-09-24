@@ -8,9 +8,9 @@
 		{"id":"a3bbebf824636e7c","x":320,"y":-240,"width":250,"height":60,"color":"5","type":"text","text":"specific functions"},
 		{"id":"172733fe70bac811","x":320,"y":-100,"width":250,"height":60,"color":"5","type":"text","text":"compiler"},
 		{"id":"d3d7a7d37e605d53","x":320,"y":60,"width":250,"height":60,"color":"5","type":"text","text":"player movement"},
-		{"id":"b80f6c3b0ee055c8","x":20,"y":120,"width":250,"height":60,"color":"4","type":"text","text":"problem solving"},
 		{"id":"8fc5e1d869070397","x":-740,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"pathfinding routes"},
-		{"id":"5bd3af1201e9ce65","x":-460,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"special states"}
+		{"id":"5bd3af1201e9ce65","x":-460,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"special states"},
+		{"id":"b80f6c3b0ee055c8","x":20,"y":200,"width":250,"height":60,"color":"4","type":"text","text":"problem solving"}
 	],
 	"edges":[
 		{"id":"ac43f931cc3c98d3","fromNode":"161b83a04d3eb0c8","fromSide":"bottom","toNode":"941643bcb413e813","toSide":"top"},
@@ -23,6 +23,7 @@
 		{"id":"f91fd7bb20056f2c","fromNode":"172733fe70bac811","fromSide":"bottom","toNode":"d3d7a7d37e605d53","toSide":"top"},
 		{"id":"74dc8cd1b99ed3aa","fromNode":"a3bbebf824636e7c","fromSide":"bottom","toNode":"b80f6c3b0ee055c8","toSide":"top"},
 		{"id":"7c1b923c2275b310","fromNode":"efb1070814de8ace","fromSide":"bottom","toNode":"b80f6c3b0ee055c8","toSide":"top"},
-		{"id":"7a559c699420dd2c","fromNode":"941643bcb413e813","fromSide":"bottom","toNode":"5bd3af1201e9ce65","toSide":"top"}
+		{"id":"7a559c699420dd2c","fromNode":"941643bcb413e813","fromSide":"bottom","toNode":"5bd3af1201e9ce65","toSide":"top"},
+		{"id":"38b9240b7a471986","fromNode":"8fc5e1d869070397","fromSide":"bottom","toNode":"d3d7a7d37e605d53","toSide":"left"}
 	]
 }
