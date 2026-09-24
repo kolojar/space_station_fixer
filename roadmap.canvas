@@ -2,8 +2,8 @@
 	"nodes":[
 		{"id":"8fc5e1d869070397","x":-300,"y":-80,"width":250,"height":60,"type":"text","text":"pathfinding routes"},
 		{"id":"efb1070814de8ace","x":-300,"y":100,"width":250,"height":60,"type":"text","text":"sprite animations"},
-		{"id":"941643bcb413e813","x":-480,"y":-250,"width":250,"height":60,"type":"text","text":"simple station modules"},
-		{"id":"161b83a04d3eb0c8","x":-355,"y":-400,"width":250,"height":60,"type":"text","text":"graphics"}
+		{"id":"161b83a04d3eb0c8","x":-355,"y":-400,"width":250,"height":60,"color":"3","type":"text","text":"graphics"},
+		{"id":"941643bcb413e813","x":-355,"y":-240,"width":250,"height":60,"type":"text","text":"simple station modules"}
 	],
 	"edges":[]
 }
