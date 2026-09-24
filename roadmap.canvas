@@ -1,9 +1,11 @@
 {
 	"nodes":[
-		{"id":"8fc5e1d869070397","x":-300,"y":-80,"width":250,"height":60,"type":"text","text":"pathfinding routes"},
 		{"id":"efb1070814de8ace","x":-300,"y":100,"width":250,"height":60,"type":"text","text":"sprite animations"},
 		{"id":"161b83a04d3eb0c8","x":-355,"y":-400,"width":250,"height":60,"color":"3","type":"text","text":"graphics"},
-		{"id":"941643bcb413e813","x":-355,"y":-240,"width":250,"height":60,"type":"text","text":"simple station modules"}
+		{"id":"941643bcb413e813","x":-520,"y":-240,"width":250,"height":60,"color":"3","type":"text","text":"simple station modules"},
+		{"id":"8fc5e1d869070397","x":-580,"y":-40,"width":250,"height":60,"type":"text","text":"pathfinding routes"}
 	],
-	"edges":[]
+	"edges":[
+		{"id":"ac43f931cc3c98d3","fromNode":"161b83a04d3eb0c8","fromSide":"bottom","toNode":"941643bcb413e813","toSide":"top"}
+	]
 }
