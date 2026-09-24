@@ -1,13 +1,14 @@
 {
 	"nodes":[
+		{"id":"d3d7a7d37e605d53","x":320,"y":60,"width":250,"height":60,"type":"text","text":""},
 		{"id":"161b83a04d3eb0c8","x":-355,"y":-400,"width":250,"height":60,"color":"3","type":"text","text":"graphics"},
 		{"id":"941643bcb413e813","x":-520,"y":-240,"width":250,"height":60,"color":"3","type":"text","text":"simple station modules"},
 		{"id":"efb1070814de8ace","x":-180,"y":-240,"width":250,"height":60,"color":"2","type":"text","text":"sprite animations"},
 		{"id":"6243177f53bdbba4","x":-180,"y":-40,"width":250,"height":60,"color":"2","type":"text","text":"player animations"},
 		{"id":"8fc5e1d869070397","x":-520,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"pathfinding routes"},
 		{"id":"aabac69394557e11","x":220,"y":-400,"width":250,"height":60,"color":"5","type":"text","text":"console"},
-		{"id":"a3bbebf824636e7c","x":320,"y":-240,"width":250,"height":60,"type":"text","text":"specific functions"},
-		{"id":"172733fe70bac811","x":320,"y":-100,"width":250,"height":60,"type":"text","text":"compiler"}
+		{"id":"a3bbebf824636e7c","x":320,"y":-240,"width":250,"height":60,"color":"5","type":"text","text":"specific functions"},
+		{"id":"172733fe70bac811","x":320,"y":-100,"width":250,"height":60,"color":"5","type":"text","text":"compiler"}
 	],
 	"edges":[
 		{"id":"ac43f931cc3c98d3","fromNode":"161b83a04d3eb0c8","fromSide":"bottom","toNode":"941643bcb413e813","toSide":"top"},
