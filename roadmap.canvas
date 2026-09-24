@@ -1,16 +1,16 @@
 {
 	"nodes":[
-		{"id":"5bd3af1201e9ce65","x":-270,"y":240,"width":250,"height":60,"type":"text","text":""},
 		{"id":"161b83a04d3eb0c8","x":-355,"y":-400,"width":250,"height":60,"color":"3","type":"text","text":"graphics"},
 		{"id":"941643bcb413e813","x":-520,"y":-240,"width":250,"height":60,"color":"3","type":"text","text":"simple station modules"},
 		{"id":"efb1070814de8ace","x":-180,"y":-240,"width":250,"height":60,"color":"2","type":"text","text":"sprite animations"},
 		{"id":"6243177f53bdbba4","x":-180,"y":-40,"width":250,"height":60,"color":"2","type":"text","text":"player animations"},
-		{"id":"8fc5e1d869070397","x":-520,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"pathfinding routes"},
 		{"id":"aabac69394557e11","x":220,"y":-400,"width":250,"height":60,"color":"5","type":"text","text":"console"},
 		{"id":"a3bbebf824636e7c","x":320,"y":-240,"width":250,"height":60,"color":"5","type":"text","text":"specific functions"},
 		{"id":"172733fe70bac811","x":320,"y":-100,"width":250,"height":60,"color":"5","type":"text","text":"compiler"},
 		{"id":"d3d7a7d37e605d53","x":320,"y":60,"width":250,"height":60,"color":"5","type":"text","text":"player movement"},
-		{"id":"b80f6c3b0ee055c8","x":20,"y":120,"width":250,"height":60,"color":"4","type":"text","text":"problem solving"}
+		{"id":"b80f6c3b0ee055c8","x":20,"y":120,"width":250,"height":60,"color":"4","type":"text","text":"problem solving"},
+		{"id":"5bd3af1201e9ce65","x":-395,"y":120,"width":250,"height":60,"color":"3","type":"text","text":"special states"},
+		{"id":"8fc5e1d869070397","x":-740,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"pathfinding routes"}
 	],
 	"edges":[
 		{"id":"ac43f931cc3c98d3","fromNode":"161b83a04d3eb0c8","fromSide":"bottom","toNode":"941643bcb413e813","toSide":"top"},
@@ -22,6 +22,7 @@
 		{"id":"31ebe1a3986cc5e9","fromNode":"aabac69394557e11","fromSide":"bottom","toNode":"a3bbebf824636e7c","toSide":"top"},
 		{"id":"f91fd7bb20056f2c","fromNode":"172733fe70bac811","fromSide":"bottom","toNode":"d3d7a7d37e605d53","toSide":"top"},
 		{"id":"74dc8cd1b99ed3aa","fromNode":"a3bbebf824636e7c","fromSide":"bottom","toNode":"b80f6c3b0ee055c8","toSide":"top"},
-		{"id":"7c1b923c2275b310","fromNode":"efb1070814de8ace","fromSide":"bottom","toNode":"b80f6c3b0ee055c8","toSide":"top"}
+		{"id":"7c1b923c2275b310","fromNode":"efb1070814de8ace","fromSide":"bottom","toNode":"b80f6c3b0ee055c8","toSide":"top"},
+		{"id":"7a559c699420dd2c","fromNode":"941643bcb413e813","fromSide":"bottom","toNode":"5bd3af1201e9ce65","toSide":"top"}
 	]
 }
