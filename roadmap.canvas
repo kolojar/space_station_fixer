@@ -1,17 +1,18 @@
 {
 	"nodes":[
-		{"id":"161b83a04d3eb0c8","x":-355,"y":-400,"width":250,"height":60,"color":"3","type":"text","text":"graphics"},
-		{"id":"941643bcb413e813","x":-520,"y":-240,"width":250,"height":60,"color":"3","type":"text","text":"simple station modules"},
-		{"id":"efb1070814de8ace","x":-180,"y":-240,"width":250,"height":60,"color":"2","type":"text","text":"sprite animations"},
-		{"id":"6243177f53bdbba4","x":-180,"y":-40,"width":250,"height":60,"color":"2","type":"text","text":"player animations"},
-		{"id":"aabac69394557e11","x":220,"y":-400,"width":250,"height":60,"color":"5","type":"text","text":"console"},
-		{"id":"d3d7a7d37e605d53","x":320,"y":60,"width":250,"height":60,"color":"5","type":"text","text":"player movement"},
-		{"id":"8fc5e1d869070397","x":-740,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"pathfinding routes"},
-		{"id":"5bd3af1201e9ce65","x":-460,"y":-40,"width":250,"height":60,"color":"3","type":"text","text":"special states"},
-		{"id":"b80f6c3b0ee055c8","x":20,"y":200,"width":250,"height":60,"color":"4","type":"text","text":"problem solving"},
-		{"id":"a3bbebf824636e7c","x":420,"y":-240,"width":250,"height":60,"color":"5","type":"text","text":"specific functions"},
-		{"id":"172733fe70bac811","x":420,"y":-100,"width":250,"height":60,"color":"5","type":"text","text":"compiler"},
-		{"id":"28115bc76c35360f","x":120,"y":-270,"width":250,"height":60,"color":"5","type":"text","text":"generic functions"}
+		{"id":"161b83a04d3eb0c8","type":"text","text":"graphics","x":-355,"y":-400,"width":250,"height":60,"color":"3"},
+		{"id":"941643bcb413e813","type":"text","text":"simple station modules","x":-520,"y":-240,"width":250,"height":60,"color":"3"},
+		{"id":"efb1070814de8ace","type":"text","text":"sprite animations","x":-180,"y":-240,"width":250,"height":60,"color":"2"},
+		{"id":"6243177f53bdbba4","type":"text","text":"player animations","x":-180,"y":-40,"width":250,"height":60,"color":"2"},
+		{"id":"aabac69394557e11","type":"text","text":"console","x":220,"y":-400,"width":250,"height":60,"color":"5"},
+		{"id":"d3d7a7d37e605d53","type":"text","text":"player movement","x":320,"y":60,"width":250,"height":60,"color":"5"},
+		{"id":"8fc5e1d869070397","type":"text","text":"pathfinding routes","x":-740,"y":-40,"width":250,"height":60,"color":"3"},
+		{"id":"5bd3af1201e9ce65","type":"text","text":"special states","x":-460,"y":-40,"width":250,"height":60,"color":"3"},
+		{"id":"b80f6c3b0ee055c8","type":"text","text":"problem solving","x":20,"y":200,"width":250,"height":60,"color":"4"},
+		{"id":"a3bbebf824636e7c","type":"text","text":"specific functions","x":420,"y":-240,"width":250,"height":60,"color":"5"},
+		{"id":"172733fe70bac811","type":"text","text":"compiler","x":420,"y":-100,"width":250,"height":60,"color":"5"},
+		{"id":"28115bc76c35360f","type":"text","text":"generic functions","x":120,"y":-270,"width":250,"height":60,"color":"5"},
+		{"id":"92810c2e2541094e","x":-80,"y":-580,"width":250,"height":150,"color":"6","type":"text","text":"hello\n"}
 	],
 	"edges":[
 		{"id":"ac43f931cc3c98d3","fromNode":"161b83a04d3eb0c8","fromSide":"bottom","toNode":"941643bcb413e813","toSide":"top"},
