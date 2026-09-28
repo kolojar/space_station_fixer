@@ -32,6 +32,7 @@
 		{"id":"f729cb96173cc089","fromNode":"28115bc76c35360f","fromSide":"bottom","toNode":"172733fe70bac811","toSide":"left"},
 		{"id":"18bf9ee9c7b5bbca","fromNode":"92810c2e2541094e","fromSide":"right","toNode":"aabac69394557e11","toSide":"right"},
 		{"id":"c93c35916a332b11","fromNode":"aabac69394557e11","fromSide":"left","toNode":"92810c2e2541094e","toSide":"left"},
-		{"id":"042886b05879d435","fromNode":"92810c2e2541094e","fromSide":"bottom","toNode":"aabac69394557e11","toSide":"top"}
+		{"id":"042886b05879d435","fromNode":"92810c2e2541094e","fromSide":"bottom","toNode":"aabac69394557e11","toSide":"top"},
+		{"id":"4a668fa32755270b","fromNode":"92810c2e2541094e","fromSide":"top","toNode":"f80e5c7afbe9ed2f","toSide":"right"}
 	]
 }
