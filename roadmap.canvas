@@ -12,12 +12,8 @@
 		{"id":"a3bbebf824636e7c","type":"text","text":"specific functions","x":420,"y":-240,"width":250,"height":60,"color":"5"},
 		{"id":"172733fe70bac811","type":"text","text":"compiler","x":420,"y":-100,"width":250,"height":60,"color":"5"},
 		{"id":"28115bc76c35360f","type":"text","text":"generic functions","x":120,"y":-270,"width":250,"height":60,"color":"5"},
-<<<<<<< HEAD
 		{"id":"92810c2e2541094e","type":"text","text":"hello\n","x":-80,"y":-620,"width":250,"height":150,"color":"6"},
 		{"id":"f80e5c7afbe9ed2f","x":-395,"y":-804,"width":250,"height":334,"type":"text","text":"test"}
-=======
-		{"id":"ffd1cfbc51b34bcd","x":-479,"y":-586,"width":250,"height":60,"type":"text","text":"TEST"}
->>>>>>> c737cd1 (vault backup: 2026-09-28 10:18:09)
 	],
 	"edges":[
 		{"id":"ac43f931cc3c98d3","fromNode":"161b83a04d3eb0c8","fromSide":"bottom","toNode":"941643bcb413e813","toSide":"top"},
