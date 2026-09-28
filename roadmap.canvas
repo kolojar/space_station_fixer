@@ -33,6 +33,8 @@
 		{"id":"18bf9ee9c7b5bbca","fromNode":"92810c2e2541094e","fromSide":"right","toNode":"aabac69394557e11","toSide":"right"},
 		{"id":"c93c35916a332b11","fromNode":"aabac69394557e11","fromSide":"left","toNode":"92810c2e2541094e","toSide":"left"},
 		{"id":"042886b05879d435","fromNode":"92810c2e2541094e","fromSide":"bottom","toNode":"aabac69394557e11","toSide":"top"},
-		{"id":"4a668fa32755270b","fromNode":"92810c2e2541094e","fromSide":"top","toNode":"f80e5c7afbe9ed2f","toSide":"right"}
+		{"id":"4a668fa32755270b","fromNode":"92810c2e2541094e","fromSide":"top","toNode":"f80e5c7afbe9ed2f","toSide":"right"},
+		{"id":"edf58bbc631c5912","fromNode":"f80e5c7afbe9ed2f","fromSide":"bottom","toNode":"92810c2e2541094e","toSide":"left"},
+		{"id":"385fc1881dbc4a59","fromNode":"f80e5c7afbe9ed2f","fromSide":"bottom","toNode":"161b83a04d3eb0c8","toSide":"top"}
 	]
 }
