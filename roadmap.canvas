@@ -11,9 +11,7 @@
 		{"id":"b80f6c3b0ee055c8","type":"text","text":"problem solving","x":20,"y":200,"width":250,"height":60,"color":"4"},
 		{"id":"a3bbebf824636e7c","type":"text","text":"specific functions","x":420,"y":-240,"width":250,"height":60,"color":"5"},
 		{"id":"172733fe70bac811","type":"text","text":"compiler","x":420,"y":-100,"width":250,"height":60,"color":"5"},
-		{"id":"28115bc76c35360f","type":"text","text":"generic functions","x":120,"y":-270,"width":250,"height":60,"color":"5"},
-		{"id":"f80e5c7afbe9ed2f","type":"text","text":"test\nTEst\nTest","x":-395,"y":-804,"width":250,"height":334},
-		{"id":"92810c2e2541094e","type":"text","text":"hello\n","x":220,"y":-580,"width":250,"height":150,"color":"6"}
+		{"id":"28115bc76c35360f","type":"text","text":"generic functions","x":120,"y":-270,"width":250,"height":60,"color":"5"}
 	],
 	"edges":[
 		{"id":"ac43f931cc3c98d3","fromNode":"161b83a04d3eb0c8","fromSide":"bottom","toNode":"941643bcb413e813","toSide":"top"},
@@ -29,12 +27,6 @@
 		{"id":"7a559c699420dd2c","fromNode":"941643bcb413e813","fromSide":"bottom","toNode":"5bd3af1201e9ce65","toSide":"top"},
 		{"id":"38b9240b7a471986","fromNode":"8fc5e1d869070397","fromSide":"bottom","toNode":"d3d7a7d37e605d53","toSide":"left"},
 		{"id":"505bba8acec33cfe","fromNode":"aabac69394557e11","fromSide":"bottom","toNode":"28115bc76c35360f","toSide":"top"},
-		{"id":"f729cb96173cc089","fromNode":"28115bc76c35360f","fromSide":"bottom","toNode":"172733fe70bac811","toSide":"left"},
-		{"id":"18bf9ee9c7b5bbca","fromNode":"92810c2e2541094e","fromSide":"right","toNode":"aabac69394557e11","toSide":"right"},
-		{"id":"c93c35916a332b11","fromNode":"aabac69394557e11","fromSide":"left","toNode":"92810c2e2541094e","toSide":"left"},
-		{"id":"042886b05879d435","fromNode":"92810c2e2541094e","fromSide":"bottom","toNode":"aabac69394557e11","toSide":"top"},
-		{"id":"4a668fa32755270b","fromNode":"92810c2e2541094e","fromSide":"top","toNode":"f80e5c7afbe9ed2f","toSide":"right"},
-		{"id":"edf58bbc631c5912","fromNode":"f80e5c7afbe9ed2f","fromSide":"bottom","toNode":"92810c2e2541094e","toSide":"left"},
-		{"id":"385fc1881dbc4a59","fromNode":"f80e5c7afbe9ed2f","fromSide":"bottom","toNode":"161b83a04d3eb0c8","toSide":"top"}
+		{"id":"f729cb96173cc089","fromNode":"28115bc76c35360f","fromSide":"bottom","toNode":"172733fe70bac811","toSide":"left"}
 	]
 }
