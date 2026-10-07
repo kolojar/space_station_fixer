@@ -1,5 +1,27 @@
 var BlockId = 0;
+export var SvgTag = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "svg",
+);
+document.getElementById("scratch")?.append(SvgTag);
 
+SvgTag.setAttribute(
+  "viewBox",
+  `0 0 ${Math.floor(document.body.offsetWidth * 0.4) * 2} ${document.body.offsetHeight * 2}`,
+);
+SvgTag.id = "svgScratch";
+SvgTag.setAttribute(
+  "originalSize",
+  `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`,
+);
+
+/**
+ * get length in px of text with style
+ * @param text original text
+ * @param styleOptions text styling
+ * @returns length in px
+ * @author matkolo1
+ */
 function getDOMTextWidth(text: string, styleOptions = {}) {
   const div = document.createElement("div");
   Object.assign(div.style, {
@@ -27,24 +49,43 @@ export abstract class Block {
   w: number;
   h: number;
   snappedBlock: Block | null = null;
-  svgTag: SVGSVGElement;
   id: number;
+  container: SVGGElement;
+  /**
+   *
+   * @param x position x
+   * @param y position y
+   * @param w width
+   * @param h height
+   */
   constructor(x: number, y: number, w: number, h: number) {
     this.id = BlockId++;
+    console.log("created block with id: " + this.id);
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
-    //this.snappedBlock = new goToBlock(0, 0);
-    this.svgTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    this.svgTag.setAttribute("viewBox", "0 0 300 120");
-    this.svgTag.id = "svg-" + this.id;
-    document.getElementById("scratch")?.appendChild(this.svgTag);
+    this.container = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "g",
+    );
+    this.container.id = "block-" + this.id;
+    SvgTag.append(this.container);
   }
 
   abstract draw(): void;
+
+  move(dx: number, dy: number) {
+    this.x -= dx;
+    this.y -= dy;
+    this.container.setAttribute("transform", `translate(${this.x}, ${this.y})`);
+  }
 }
 
+/**
+ * class representing "go to" statement in scratch editor
+ * @author matkolo1
+ */
 export class goToBlock extends Block {
   options: { value: string; txt: string }[] = [];
   constructor(x: number, y: number) {
@@ -55,18 +96,20 @@ export class goToBlock extends Block {
     let maxTxtLen = 0;
     for (let option of this.options) {
       if (
-        getDOMTextWidth(option.txt, { fontSize: "20px", fontFamily: "monospace" }) >
-        maxTxtLen
+        getDOMTextWidth(option.txt, {
+          fontSize: "20px",
+          fontFamily: "monospace",
+        }) > maxTxtLen
       )
         maxTxtLen = getDOMTextWidth(option.txt, {
           fontSize: "20px",
           fontFamily: "monospace",
         });
-      console.log(maxTxtLen);
+      //console.log(maxTxtLen);
     }
-    console.log(maxTxtLen);
+    //console.log(maxTxtLen);
     let innerhtml = `
-      <path d="M10 0A10 10 90 000 10v50a10 10 90 0010 10h20l10 10 10-10h${maxTxtLen + 100}a10 10 90 0010-10V10a10 10 90 00-10-10H50L40 10 30 0Z"
+      <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h${maxTxtLen + 100}a10 10 90 0010-10v-50a10 10 90 00-10-10h-100l-10 10-10-10z"
         fill="#00f"/>
     <text
         x="12"
@@ -97,7 +140,7 @@ export class goToBlock extends Block {
     innerhtml += `</select>
     </foreignObject>`;
 
-    this.svgTag.innerHTML = innerhtml;
+    this.container.innerHTML = innerhtml;
   }
 
   addOption(value: string, txt = value): void {
