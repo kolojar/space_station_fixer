@@ -1,6 +1,20 @@
 <!doctype html>
 <html style="width: 100%; height: 100%; overflow: hidden">
-    <head> </head>
+    <head>
+        <style>
+            * {
+                user-select: none;
+            }
+            .menu {
+                width: 25%;
+                height: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+                background-color: lightgray;
+            }
+        </style>
+    </head>
     <body style="width: 100%; height: 100%">
         <canvas id="canvas"></canvas>
         <span id="minutes"></span><span id="seconds"></span>
@@ -13,7 +27,7 @@
                 position: absolute;
                 top: 0;
                 right: 0;
-                background-color: lightgray;
+                background-color: rgb(50, 50, 50, 0.4);
             "
         ></div>
         <script type="module" src="./script.js"></script>

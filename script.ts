@@ -1,4 +1,4 @@
-import { SvgTag, goToBlock, Block } from "./blocks.js";
+import { SvgTag, SvgMenuTag, goToBlock, Block } from "./blocks.js";
 let blockList: Block[] = [];
 
 enum mouseAction {
@@ -49,18 +49,27 @@ function initTimer() {
  */
 function initEvents() {
   SvgTag.addEventListener("mousedown", (e) => {
+    console.log("mousedown somewhere")
     if (e.button != 1 || mouse.action != mouseAction.none) return;
     mouse.action = mouseAction.moveScratch;
     mouse.curPos = [e.clientX, e.clientY];
   });
 
   document.addEventListener("mouseup", (e) => {
+    let x = e.clientX;
+    let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
+    //console.log(menu, x);
+    if (menu && menu.right > x && mouse.dragEle) {
+      mouse.dragEle.delete();
+      blockList.splice(blockList.indexOf(mouse.dragEle), 1);
+    }
     mouse.action = mouseAction.none;
+    mouse.dragEle = null;
   });
 
   document.addEventListener("mousemove", (e) => {
     if (mouse.action == mouseAction.none) return;
-    console.log(mouse.action, mouse);
+    //console.log(mouse.action, mouse);
     mouse.lastPos = mouse.curPos;
     mouse.curPos = [e.clientX, e.clientY];
     let multPart = Number(
@@ -108,11 +117,40 @@ function initEvents() {
   });
 }
 
+function initMenu() {
+  let menuItems: Block[] = [];
+  let gtb = new goToBlock(10, 10, true);
+  menuItems.push(gtb);
+
+  menuItems.forEach((item) => {
+    item.draw();
+    item.container.addEventListener("mousedown", (e: MouseEvent) => {
+      e.preventDefault();
+      console.log("mousedown " + item.id);
+      mouse.action = mouseAction.dragBlock;
+      mouse.dragEle = item.createSelf(e.clientX, e.clientY);
+      blockList.push(mouse.dragEle);
+      subscribeToDrag(mouse.dragEle.container);
+    });
+  });
+}
+
+/**
+ * find block by id from blockList
+ * @param id block id
+ * @returns block | null
+ * @author matkolo1
+ */
 function findBlockById(id: number): Block | null {
   for (let block of blockList) if (block.id == id) return block;
   return null;
 }
 
+/**
+ * adds drag event to element
+ * @param element html element to drag
+ * @author matkolo1
+ */
 function subscribeToDrag(element: any) {
   element.addEventListener(
     "mousedown",
@@ -131,6 +169,7 @@ function subscribeToDrag(element: any) {
 function init() {
   initTimer();
   initEvents();
+  initMenu();
 }
 
 init();
@@ -140,6 +179,6 @@ let gotoblock: goToBlock = new goToBlock(0, 0);
 blockList.push(gotoblock);
 gotoblock.addOption("test");
 gotoblock.addOption("x");
-gotoblock.addOption("valuegfdsgdfsgdfsgfds");
+gotoblock.addOption("valthdhfsg");
 subscribeToDrag(gotoblock.container);
 gotoblock.draw();

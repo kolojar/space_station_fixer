@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    .container {
+      position: relative;
+      width: 400px;
+      height: 250px;
+    }
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 400px;
+      height: 250px;
+    }
+
+    .menu-svg {
+      z-index: 1;
+    }
+
+    .overlay-svg {
+      z-index: 2;
+    }
+
+    .menu-item,
+    .overlay-item {
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Underlying SVG -->
+  <svg class="menu-svg" viewBox="0 0 400 250">
+    <rect width="250" height="220" rx="12" fill="#e5e7eb" />
+
+    <g class="menu-item" onclick="alert('Home clicked')">
+      <rect x="10" y="50" width="220" height="40"
+            rx="6" fill="#ffffff" />
+      <text x="25" y="75" font-size="16"
+            pointer-events="none">Home</text>
+    </g>
+
+    <g class="menu-item" onclick="alert('Settings clicked')">
+      <rect x="10" y="100" width="220" height="40"
+            rx="6" fill="#ffffff" />
+      <text x="25" y="125" font-size="16"
+            pointer-events="none">Settings</text>
+    </g>
+
+    <g class="menu-item" onclick="alert('Profile clicked')">
+      <rect x="10" y="150" width="220" height="40"
+            rx="6" fill="#ffffff" />
+      <text x="25" y="175" font-size="16"
+            pointer-events="none">Profile</text>
+    </g>
+  </svg>
+
+  <!-- Clickable overlay SVG -->
+  <svg class="overlay-svg" viewBox="0 0 400 250">
+    <g class="overlay-item" onclick="handleOverlayClick(event)">
+      <circle cx="150" cy="70" r="30"
+              fill="#2563eb" stroke="white" stroke-width="3" />
+      <text x="150" y="75" text-anchor="middle"
+            fill="white" font-size="12"
+            pointer-events="none">Overlay</text>
+    </g>
+  </svg>
+
+</div>
+
+<script>
+  function handleOverlayClick(event) {
+    // The overlay handles the first click.
+    alert("Overlay clicked");
+
+    const overlay = event.currentTarget.ownerSVGElement;
+    const x = event.clientX;
+    const y = event.clientY;
+
+    // Temporarily expose the underlying SVG.
+    overlay.style.pointerEvents = "none";
+
+    const underlying = document.elementFromPoint(x, y);
+
+    // Restore the overlay.
+    overlay.style.pointerEvents = "";
+
+    // Forward the click to the underlying menu item.
+    const menuItem = underlying?.closest(".menu-item");
+
+    if (menuItem) {
+      menuItem.dispatchEvent(
+        new MouseEvent("click", event)
+      );
+    }
+  }
+</script>
+
+</body>
+</html>

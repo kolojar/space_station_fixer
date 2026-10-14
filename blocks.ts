@@ -3,13 +3,21 @@ export var SvgTag = document.createElementNS(
   "http://www.w3.org/2000/svg",
   "svg",
 );
+export var SvgMenuTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 document.getElementById("scratch")?.append(SvgTag);
+document.getElementById("scratch")?.append(SvgMenuTag);
 
 SvgTag.setAttribute(
   "viewBox",
   `0 0 ${Math.floor(document.body.offsetWidth * 0.4) * 2} ${document.body.offsetHeight * 2}`,
 );
+SvgMenuTag.setAttribute(
+  "viewBox",
+  `0 0 ${Math.floor(document.body.offsetWidth * 0.4 * 0.2) * 2} ${document.body.offsetHeight * 2}`,
+);
 SvgTag.id = "svgScratch";
+SvgMenuTag.id = "blockMenu";
+SvgMenuTag.classList.add("menu");
 SvgTag.setAttribute(
   "originalSize",
   `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`,
@@ -51,34 +59,45 @@ export abstract class Block {
   snappedBlock: Block | null = null;
   id: number;
   container: SVGGElement;
+  menu: boolean;
   /**
-   *
    * @param x position x
    * @param y position y
    * @param w width
    * @param h height
+   * @param menu stationary menu item
    */
-  constructor(x: number, y: number, w: number, h: number) {
+  constructor(x: number, y: number, w: number, h: number, menu = false) {
     this.id = BlockId++;
     console.log("created block with id: " + this.id);
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
+    this.menu = menu;
     this.container = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "g",
     );
     this.container.id = "block-" + this.id;
-    SvgTag.append(this.container);
+    this.container.style.zIndex = "1";
+    if (!this.menu) SvgTag.append(this.container);
+    else SvgMenuTag.append(this.container);
   }
 
   abstract draw(): void;
+  abstract createSelf(...args: any[]): Block;
 
   move(dx: number, dy: number) {
     this.x -= dx;
     this.y -= dy;
+    if (this.snappedBlock) this.snappedBlock.move(dx, dy);
     this.container.setAttribute("transform", `translate(${this.x}, ${this.y})`);
+  }
+
+  delete() {
+    if (this.snappedBlock) this.snappedBlock.delete();
+    this.container.remove();
   }
 }
 
@@ -88,8 +107,13 @@ export abstract class Block {
  */
 export class goToBlock extends Block {
   options: { value: string; txt: string }[] = [];
-  constructor(x: number, y: number) {
-    super(x, y, 190, 70);
+  /**
+   * @param x position x
+   * @param y position y
+   * @param menu stationary menu item
+   */
+  constructor(x: number, y: number, menu = false) {
+    super(x, y, 190, 70, menu);
   }
 
   draw(): void {
@@ -109,7 +133,7 @@ export class goToBlock extends Block {
     }
     //console.log(maxTxtLen);
     let innerhtml = `
-      <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h${maxTxtLen + 100}a10 10 90 0010-10v-50a10 10 90 00-10-10h-100l-10 10-10-10z"
+      <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h${maxTxtLen + 100}a10 10 90 0010-10v-50a10 10 90 00-10-10H50l-10 10-10-10z"
         fill="#00f"/>
     <text
         x="12"
@@ -141,6 +165,10 @@ export class goToBlock extends Block {
     </foreignObject>`;
 
     this.container.innerHTML = innerhtml;
+  }
+
+  createSelf(x: number, y: number): Block {
+    return new goToBlock(x, y);
   }
 
   addOption(value: string, txt = value): void {
