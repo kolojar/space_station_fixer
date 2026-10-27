@@ -5,13 +5,21 @@
             * {
                 user-select: none;
             }
+            .menuDiv {
+                width: 15%;
+                height: 100%;
+                position: absolute;
+                top: 0;
+                right: 25%;
+                background-color: lightgray;
+            }
             .menu {
-                width: 25%;
+                width: 100%;
                 height: 100%;
                 position: absolute;
                 top: 0;
                 left: 0;
-                background-color: lightgray;
+                z-index: 10;
             }
         </style>
     </head>
@@ -19,6 +27,7 @@
         <canvas id="canvas"></canvas>
         <span id="minutes"></span><span id="seconds"></span>
 
+        <div class="menuDiv" id="menuDiv"></div>
         <div
             id="scratch"
             style="

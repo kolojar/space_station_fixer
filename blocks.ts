@@ -5,7 +5,7 @@ export var SvgTag = document.createElementNS(
 );
 export var SvgMenuTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 document.getElementById("scratch")?.append(SvgTag);
-document.getElementById("scratch")?.append(SvgMenuTag);
+document.getElementById("menuDiv")?.append(SvgMenuTag);
 
 SvgTag.setAttribute(
   "viewBox",

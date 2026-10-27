@@ -1,6 +1,8 @@
 import { SvgTag, SvgMenuTag, goToBlock, Block } from "./blocks.js";
 let blockList: Block[] = [];
 
+let roomList: string[] = [];
+
 enum mouseAction {
   none,
   dragBlock,
@@ -49,7 +51,7 @@ function initTimer() {
  */
 function initEvents() {
   SvgTag.addEventListener("mousedown", (e) => {
-    console.log("mousedown somewhere")
+    console.log("mousedown somewhere");
     if (e.button != 1 || mouse.action != mouseAction.none) return;
     mouse.action = mouseAction.moveScratch;
     mouse.curPos = [e.clientX, e.clientY];
@@ -72,9 +74,7 @@ function initEvents() {
     //console.log(mouse.action, mouse);
     mouse.lastPos = mouse.curPos;
     mouse.curPos = [e.clientX, e.clientY];
-    let multPart = Number(
-      (SvgTag.getAttribute("originalSize") as string).split(" ")[1],
-    );
+    let multPart = Number((SvgTag.getAttribute("originalSize") as string).split(" ")[1]);
 
     let viewBox: any = (SvgTag.getAttribute("viewBox") as string).split(" ");
 
@@ -90,10 +90,7 @@ function initEvents() {
       case mouseAction.moveScratch:
         viewBox[0] = Number(viewBox[0]) + move[0];
         viewBox[1] = Number(viewBox[1]) + move[1];
-        SvgTag.setAttribute(
-          "viewBox",
-          viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
-        );
+        SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
         break;
       case mouseAction.dragBlock:
         if (mouse.dragEle) mouse.dragEle.move(move[0], move[1]);
@@ -110,10 +107,7 @@ function initEvents() {
     viewBox[1] = Number(viewBox[1]) + way / 2;
     viewBox[2] = Number(viewBox[2]) - way;
     viewBox[3] = Number(viewBox[3]) - way;
-    SvgTag.setAttribute(
-      "viewBox",
-      viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
-    );
+    SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
   });
 }
 
@@ -125,12 +119,21 @@ function initMenu() {
   menuItems.forEach((item) => {
     item.draw();
     item.container.addEventListener("mousedown", (e: MouseEvent) => {
-      e.preventDefault();
       console.log("mousedown " + item.id);
+      mouse.curPos = [e.clientX, e.clientY];
+      let viewBox: any = (SvgTag.getAttribute("viewBox") as string).split(" ");
+      let multPart = Number((SvgTag.getAttribute("originalSize") as string).split(" ")[1]);
+      let mult = Number(viewBox[3]) / multPart;
+      //e.preventDefault();
       mouse.action = mouseAction.dragBlock;
-      mouse.dragEle = item.createSelf(e.clientX, e.clientY);
+      console.log(e.clientX*mult - Number(viewBox[0]), e.clientY*mult - Number(viewBox[1]))
+      mouse.dragEle = item.createSelf(Number(viewBox[0]) + item.x*mult, Number(viewBox[1]) + item.y*mult);
       blockList.push(mouse.dragEle);
       subscribeToDrag(mouse.dragEle.container);
+      if (Block.isPrototypeOf(mouse.dragEle)) {
+        console.log("gotoblock");
+      }
+      mouse.dragEle.draw();
     });
   });
 }
