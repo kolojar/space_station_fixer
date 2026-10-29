@@ -16,8 +16,23 @@ SvgTag.setAttribute(
 );
 SvgMenuTag.setAttribute(
   "viewBox",
-  `0 0 ${Math.floor(document.body.offsetWidth * 0.4 * 0.2) * 2} ${document.body.offsetHeight * 2}`,
+  `0 0 ${Math.floor(document.body.offsetWidth * 0.4 * 0.375) * 2} ${document.body.offsetHeight * 2}`,
 );
+
+document.body.onresize = (e) => {
+  SvgTag.setAttribute(
+    "viewBox",
+    `0 0 ${Math.floor(document.body.offsetWidth * 0.4) * 2} ${document.body.offsetHeight * 2}`,
+  );
+  SvgMenuTag.setAttribute(
+    "viewBox",
+    `0 0 ${Math.floor(document.body.offsetWidth * 0.4 * 0.375) * 2} ${document.body.offsetHeight * 2}`,
+  );
+  SvgTag.setAttribute(
+    "originalSize",
+    `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`,
+  );
+};
 SvgTag.id = "svgScratch";
 SvgMenuTag.id = "blockMenu";
 SvgMenuTag.classList.add("menu");
@@ -91,6 +106,7 @@ export abstract class Block {
       this.container.classList.add("menuBlock");
       SvgMenuTag.append(this.container);
     }
+    this.container.setAttribute("transform", `translate(${this.x}, ${this.y})`);
   }
 
   abstract draw(): void;
@@ -137,9 +153,8 @@ export class goToBlock extends Block {
           fontSize: "20px",
           fontFamily: "monospace",
         });
-      //console.log(maxTxtLen);
     }
-    //console.log(maxTxtLen);
+    this.w = 160 + maxTxtLen;
     let innerhtml = `
       <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h${maxTxtLen + 100}a10 10 90 0010-10v-50a10 10 90 00-10-10H50l-10 10-10-10z"
         fill="#00f" stroke="#000" stroke-width="1" />
@@ -182,5 +197,44 @@ export class goToBlock extends Block {
   addOption(value: string, txt = value): void {
     if (txt == null) txt = value;
     this.options.push({ value: value, txt: txt });
+  }
+}
+
+/**
+ * class representing "while" statement in scratch editor
+ * @author matkolo1
+ */
+export class whileBlock extends Block {
+  /**
+   * @param x position x
+   * @param y position y
+   * @param menu stationary menu item
+   */
+  constructor(x: number, y: number, menu = false) {
+    super(x, y, 270, 130, menu);
+  }
+
+  draw(): void {
+    let innerhtml = `
+    <path
+      d="M0 10A10 10 0 0110 0h250a10 10 0 0110 10v20a10 10 0 01-10 10H70l-10 10-10-10H30A10 10 0 0020 50v50a10 10 0 0010 10h20l10 10 10-10h190a10 10 0 0110 10 10 10 0 01-10 10H10A10 10 0 010 120Z"
+      fill="#FFAB19" stroke="#000" stroke-width="1"
+    />
+    <text
+      x="10"
+      y="30"
+      fill="#fff"
+      font-family="monospace"
+      font-size="25"
+      font-weight="500"
+    >while</text>
+    <rect x="90" y="7.3" width="42" height="27" rx="13.5" fill="#fff" />
+    `;
+
+    this.container.innerHTML = innerhtml;
+  }
+
+  createSelf(x: number, y: number): Block {
+    return new whileBlock(x, y);
   }
 }
