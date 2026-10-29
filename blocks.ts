@@ -3,7 +3,10 @@ export var SvgTag = document.createElementNS(
   "http://www.w3.org/2000/svg",
   "svg",
 );
-export var SvgMenuTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+export var SvgMenuTag = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "svg",
+);
 document.getElementById("scratch")?.append(SvgTag);
 document.getElementById("menuDiv")?.append(SvgMenuTag);
 
@@ -81,8 +84,13 @@ export abstract class Block {
     );
     this.container.id = "block-" + this.id;
     this.container.style.zIndex = "1";
-    if (!this.menu) SvgTag.append(this.container);
-    else SvgMenuTag.append(this.container);
+    if (!this.menu) {
+      this.container.classList.add("block");
+      SvgTag.append(this.container);
+    } else {
+      this.container.classList.add("menuBlock");
+      SvgMenuTag.append(this.container);
+    }
   }
 
   abstract draw(): void;
@@ -134,7 +142,7 @@ export class goToBlock extends Block {
     //console.log(maxTxtLen);
     let innerhtml = `
       <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h${maxTxtLen + 100}a10 10 90 0010-10v-50a10 10 90 00-10-10H50l-10 10-10-10z"
-        fill="#00f"/>
+        fill="#00f" stroke="#000" stroke-width="1" />
     <text
         x="12"
         y="42"
