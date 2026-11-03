@@ -66,6 +66,47 @@ function getDOMTextWidth(text: string, styleOptions = {}) {
 }
 
 /**
+ * class to handle snapping of 2 blocks
+ * @author matkolo1
+ */
+export class snap {
+  b1: Block;
+  b2: Block;
+  result = { x: 0, y: 0 };
+  /**
+   * @param b1 block to try snapping to
+   * @param b2 held block
+   */
+  constructor(b1: Block, b2: Block) {
+    this.b1 = b1;
+    this.b2 = b2;
+    let diff: { x: number; y: number }[] = [];
+    diff.push({
+      x: b1.snapPoints.i.x - b2.snapPoints.o.x,
+      y: b1.snapPoints.i.y - b2.snapPoints.o.y,
+    });
+    diff.push({
+      x: b1.snapPoints.o.x - b2.snapPoints.i.x,
+      y: b1.snapPoints.o.y - b2.snapPoints.i.y,
+    });
+    if (b1.snapPoints.c != null && b2.snapPoints.c != null) {
+      diff.push({
+        x: b1.snapPoints.c.x - b2.snapPoints.c.x,
+        y: b1.snapPoints.c.y - b2.snapPoints.c.y,
+      });
+    }
+    for (let d of diff) {
+      if (
+        this.result.x + this.result.y == 0 ||
+        d.x + d.y < this.result.x + this.result.y
+      ) {
+        this.result = d;
+      }
+    }
+  }
+}
+
+/**
  * general block class
  * @author matkolo1
  */
@@ -78,6 +119,11 @@ export abstract class Block {
   id: number;
   container: SVGGElement;
   menu: boolean;
+  abstract snapPoints: {
+    i: { x: number; y: number };
+    o: { x: number; y: number };
+    c: { x: number; y: number } | null;
+  };
   /**
    * @param x position x
    * @param y position y
@@ -131,6 +177,11 @@ export abstract class Block {
  */
 export class goToBlock extends Block {
   options: { value: string; txt: string }[] = [];
+  snapPoints = {
+    i: { x: 40, y: 10 },
+    o: { x: 40, y: 80 },
+    c: null,
+  };
   /**
    * @param x position x
    * @param y position y
@@ -205,6 +256,11 @@ export class goToBlock extends Block {
  * @author matkolo1
  */
 export class whileBlock extends Block {
+  snapPoints = {
+    i: { x: 60, y: 120 },
+    o: { x: 60, y: 60 },
+    c: null,
+  };
   /**
    * @param x position x
    * @param y position y
