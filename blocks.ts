@@ -1,12 +1,6 @@
 var BlockId = 0;
-export var SvgTag = document.createElementNS(
-  "http://www.w3.org/2000/svg",
-  "svg",
-);
-export var SvgMenuTag = document.createElementNS(
-  "http://www.w3.org/2000/svg",
-  "svg",
-);
+export var SvgTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+export var SvgMenuTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 document.getElementById("scratch")?.append(SvgTag);
 document.getElementById("menuDiv")?.append(SvgMenuTag);
 
@@ -36,10 +30,7 @@ document.body.onresize = (e) => {
 SvgTag.id = "svgScratch";
 SvgMenuTag.id = "blockMenu";
 SvgMenuTag.classList.add("menu");
-SvgTag.setAttribute(
-  "originalSize",
-  `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`,
-);
+SvgTag.setAttribute("originalSize", `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`);
 
 /**
  * get length in px of text with style
@@ -69,10 +60,10 @@ function getDOMTextWidth(text: string, styleOptions = {}) {
  * class to handle snapping of 2 blocks
  * @author matkolo1
  */
-export class snap {
+export class Snap {
   b1: Block;
   b2: Block;
-  result = { x: 0, y: 0 };
+  result = { x: 0, y: 0, z: "" };
   /**
    * @param b1 block to try snapping to
    * @param b2 held block
@@ -80,29 +71,54 @@ export class snap {
   constructor(b1: Block, b2: Block) {
     this.b1 = b1;
     this.b2 = b2;
-    let diff: { x: number; y: number }[] = [];
+    this.apply();
+  }
+  apply() {
+    let diff: { x: number; y: number; z: string }[] = [];
     diff.push({
-      x: b1.snapPoints.i.x - b2.snapPoints.o.x,
-      y: b1.snapPoints.i.y - b2.snapPoints.o.y,
+      x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
+      y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
+      z: "i",
     });
     diff.push({
-      x: b1.snapPoints.o.x - b2.snapPoints.i.x,
-      y: b1.snapPoints.o.y - b2.snapPoints.i.y,
+      x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
+      y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
+      z: "o",
     });
-    if (b1.snapPoints.c != null && b2.snapPoints.c != null) {
+    if (this.b1.snapPoints.c != null && this.b2.snapPoints.c != null) {
       diff.push({
-        x: b1.snapPoints.c.x - b2.snapPoints.c.x,
-        y: b1.snapPoints.c.y - b2.snapPoints.c.y,
+        x: this.b1.snapPoints.c.x - this.b2.snapPoints.c.x,
+        y: this.b1.snapPoints.c.y - this.b2.snapPoints.c.y,
+        z: "c",
       });
     }
     for (let d of diff) {
       if (
         this.result.x + this.result.y == 0 ||
-        d.x + d.y < this.result.x + this.result.y
+        Math.abs(d.x) + Math.abs(d.y) < Math.abs(this.result.x) + Math.abs(this.result.y)
       ) {
         this.result = d;
       }
     }
+  }
+
+  snap() {
+    this.b2.move(-this.result.x, -this.result.y);
+    document.getElementById("shadow")?.remove();
+    switch (this.result.z) {
+      case "i":
+        this.b2.snappedBlock = this.b1;
+        this.b1.parentBlock = this.b2;
+        break;
+      case "o":
+        this.b1.snappedBlock = this.b2;
+        this.b2.parentBlock = this.b1;
+        break;
+      case "c":
+        break;
+    }
+    this.b2.snap = null;
+    this.b1.snap = null;
   }
 }
 
@@ -116,14 +132,16 @@ export abstract class Block {
   w: number;
   h: number;
   snappedBlock: Block | null = null;
-  id: number;
+  parentBlock: Block | null = null;
+  readonly id: number;
   container: SVGGElement;
   menu: boolean;
-  abstract snapPoints: {
+  snap: Snap | null = null;
+  snapPoints: {
     i: { x: number; y: number };
     o: { x: number; y: number };
     c: { x: number; y: number } | null;
-  };
+  } = { i: { x: 0, y: 0 }, o: { x: 0, y: 0 }, c: null };
   /**
    * @param x position x
    * @param y position y
@@ -139,10 +157,7 @@ export abstract class Block {
     this.w = w;
     this.h = h;
     this.menu = menu;
-    this.container = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "g",
-    );
+    this.container = document.createElementNS("http://www.w3.org/2000/svg", "g");
     this.container.id = "block-" + this.id;
     this.container.style.zIndex = "1";
     if (!this.menu) {
@@ -161,7 +176,15 @@ export abstract class Block {
   move(dx: number, dy: number) {
     this.x -= dx;
     this.y -= dy;
-    if (this.snappedBlock) this.snappedBlock.move(dx, dy);
+    this.snapPoints.i.x -= dx;
+    this.snapPoints.o.x -= dx;
+    if (this.snapPoints.c != null) {
+      this.snapPoints.c.x -= dx;
+      this.snapPoints.c.y -= dy;
+    }
+    this.snapPoints.i.y -= dy;
+    this.snapPoints.o.y -= dy;
+    this.snappedBlock?.move(dx, dy);
     this.container.setAttribute("transform", `translate(${this.x}, ${this.y})`);
   }
 
@@ -169,6 +192,8 @@ export abstract class Block {
     if (this.snappedBlock) this.snappedBlock.delete();
     this.container.remove();
   }
+
+  abstract createShadow(): void;
 }
 
 /**
@@ -177,11 +202,7 @@ export abstract class Block {
  */
 export class goToBlock extends Block {
   options: { value: string; txt: string }[] = [];
-  snapPoints = {
-    i: { x: 40, y: 10 },
-    o: { x: 40, y: 80 },
-    c: null,
-  };
+
   /**
    * @param x position x
    * @param y position y
@@ -189,6 +210,11 @@ export class goToBlock extends Block {
    */
   constructor(x: number, y: number, menu = false) {
     super(x, y, 190, 70, menu);
+    this.snapPoints = {
+      i: { x: 40 + x, y: 10 + y },
+      o: { x: 40 + x, y: 80 + y },
+      c: null,
+    };
   }
 
   draw(): void {
@@ -239,6 +265,7 @@ export class goToBlock extends Block {
     </foreignObject>`;
 
     this.container.innerHTML = innerhtml;
+    this.snappedBlock?.draw();
   }
 
   createSelf(x: number, y: number): Block {
@@ -249,6 +276,21 @@ export class goToBlock extends Block {
     if (txt == null) txt = value;
     this.options.push({ value: value, txt: txt });
   }
+
+  createShadow(): void {
+    if (this.snap == null) return;
+    document.getElementById("shadow")?.remove();
+    let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.id = "shadow";
+    g.style.zIndex = "1";
+    g.setAttribute("transform", `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`);
+
+    g.innerHTML = `
+      <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h100a10 10 90 0010-10v-50a10 10 90 00-10-10H50l-10 10-10-10z"
+        fill="#555555" stroke="#000" stroke-width="1" />`;
+    g.classList.add("block");
+    SvgTag.prepend(g);
+  }
 }
 
 /**
@@ -256,11 +298,6 @@ export class goToBlock extends Block {
  * @author matkolo1
  */
 export class whileBlock extends Block {
-  snapPoints = {
-    i: { x: 60, y: 120 },
-    o: { x: 60, y: 60 },
-    c: null,
-  };
   /**
    * @param x position x
    * @param y position y
@@ -268,6 +305,11 @@ export class whileBlock extends Block {
    */
   constructor(x: number, y: number, menu = false) {
     super(x, y, 270, 130, menu);
+    this.snapPoints = {
+      i: { x: 60 + x, y: 120 + y },
+      o: { x: 60 + x, y: 60 + y },
+      c: null,
+    };
   }
 
   draw(): void {
@@ -288,9 +330,23 @@ export class whileBlock extends Block {
     `;
 
     this.container.innerHTML = innerhtml;
+    this.snappedBlock?.draw();
   }
 
   createSelf(x: number, y: number): Block {
     return new whileBlock(x, y);
+  }
+
+  createShadow(): void {
+    if (this.snap == null) return;
+    document.getElementById("shadow")?.remove();
+    let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.id = "shadow";
+    g.style.zIndex = "1";
+    g.setAttribute("transform", `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`);
+    g.innerHTML = `<path d="M0 10A10 10 0 0110 0h250a10 10 0 0110 10v20a10 10 0 01-10 10H70l-10 10-10-10H30A10 10 0 0020 50v50a10 10 0 0010 10h20l10 10 10-10h190a10 10 0 0110 10 10 10 0 01-10 10H10A10 10 0 010 120Z"
+        fill="#555555" stroke="#000" stroke-width="1"/>`;
+    g.classList.add("block");
+    SvgTag.prepend(g);
   }
 }
