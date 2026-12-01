@@ -275,15 +275,8 @@ export class goToBlock extends Block {
     this.snappedBlock?.draw();
   }
 
-  createSelf(x: number, y: number, args: any): Block {
-    let blk = new goToBlock(x, y);
-    //console.log(args);
-    if (args.goToOptions) {
-      for (let opt of args.goToOptions) {
-        blk.addOption(opt);
-      }
-    }
-    return blk;
+  createSelf(x: number, y: number): Block {
+    return new goToBlock(x, y);
   }
 
   addOption(value: string, txt = value): void {
