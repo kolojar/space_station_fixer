@@ -64,9 +64,11 @@ export class Snap {
   b1: Block;
   b2: Block;
   result = { x: 0, y: 0, z: "" };
+  snapped = false;
+  shade:Block | null = null
   /**
-   * @param b1 block to try snapping to
-   * @param b2 held block
+   * @param b1 block 1
+   * @param b2 block 2
    */
   constructor(b1: Block, b2: Block) {
     this.b1 = b1;
@@ -75,16 +77,18 @@ export class Snap {
   }
   apply() {
     let diff: { x: number; y: number; z: string }[] = [];
-    diff.push({
-      x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
-      y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
-      z: "i",
-    });
-    diff.push({
-      x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
-      y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
-      z: "o",
-    });
+    if (this.b2.snappedBlock == null)
+      diff.push({
+        x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
+        y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
+        z: "i",
+      });
+    if (this.b1.snappedBlock == null)
+      diff.push({
+        x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
+        y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
+        z: "o",
+      });
     if (this.b1.snapPoints.c != null && this.b2.snapPoints.c != null) {
       diff.push({
         x: this.b1.snapPoints.c.x - this.b2.snapPoints.c.x,
@@ -93,18 +97,24 @@ export class Snap {
       });
     }
     for (let d of diff) {
-      if (
-        this.result.x + this.result.y == 0 ||
-        Math.abs(d.x) + Math.abs(d.y) < Math.abs(this.result.x) + Math.abs(this.result.y)
-      ) {
+      if (this.result.x + this.result.y == 0 || Math.abs(d.x) + Math.abs(d.y) < this.sum()) {
         this.result = d;
       }
     }
   }
+  sum() {
+    return Math.abs(this.result.x) + Math.abs(this.result.y);
+  }
 
-  snap() {
-    this.b2.move(-this.result.x, -this.result.y);
-    document.getElementById("shadow")?.remove();
+  snap(reverse = false) {
+    this.apply();
+    if (reverse) {
+      console.log("reverse");
+      this.b2.move(-this.result.x, -this.result.y);
+    } else {
+      this.b1.move(this.result.x, this.result.y);
+    }
+    //document.getElementById("shadow")?.remove();
     switch (this.result.z) {
       case "i":
         this.b2.snappedBlock = this.b1;
@@ -117,8 +127,13 @@ export class Snap {
       case "c":
         break;
     }
-    this.b2.snap = null;
-    this.b1.snap = null;
+    this.snapped = true;
+  }
+
+  shadow(block: Block) {
+    if (this.b1 == block) {
+      this.shade = this.b1.createSelf(this.result.x + this.b1.x, this.result.y + this.b1.y, { shadow: true });
+    }
   }
 }
 
@@ -173,7 +188,16 @@ export abstract class Block {
   abstract draw(): void;
   abstract createSelf(...args: any[]): Block;
 
-  move(dx: number, dy: number) {
+  move(dx: number, dy: number, handHeld = false) {
+    //console.log(this.parentBlock, this.parentBlock?.snappedBlock, this.snappedBlock);
+    if (handHeld) {
+      if (this.parentBlock) {
+        console.log(this.parentBlock, this.parentBlock.snappedBlock);
+        this.parentBlock.snappedBlock = null;
+        this.parentBlock = null;
+      }
+    }
+    //console.log(dx, dy);
     this.x -= dx;
     this.y -= dy;
     this.snapPoints.i.x -= dx;
@@ -193,7 +217,7 @@ export abstract class Block {
     this.container.remove();
   }
 
-  abstract createShadow(): void;
+  //abstract createShadow(): void;
 }
 
 /**
@@ -268,16 +292,24 @@ export class goToBlock extends Block {
     this.snappedBlock?.draw();
   }
 
-  createSelf(x: number, y: number): Block {
-    return new goToBlock(x, y);
+  createSelf(x: number, y: number, args: any): Block {
+    let blk = new goToBlock(x, y);
+    //console.log(args);
+    if (args.goToOptions) {
+      for (let opt of args.goToOptions) {
+        blk.addOption(opt);
+      }
+    }
+    return blk;
   }
 
   addOption(value: string, txt = value): void {
     if (txt == null) txt = value;
     this.options.push({ value: value, txt: txt });
+    //console.log(this.options);
   }
 
-  createShadow(): void {
+  /*createShadow(): void {
     if (this.snap == null) return;
     document.getElementById("shadow")?.remove();
     let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -290,7 +322,7 @@ export class goToBlock extends Block {
         fill="#555555" stroke="#000" stroke-width="1" />`;
     g.classList.add("block");
     SvgTag.prepend(g);
-  }
+  }*/
 }
 
 /**
@@ -333,11 +365,35 @@ export class whileBlock extends Block {
     this.snappedBlock?.draw();
   }
 
+  move(dx: number, dy: number, handHeld = false) {
+    if (!handHeld) return;
+
+    if (handHeld) {
+      if (this.parentBlock) {
+        console.log(this.parentBlock, this.parentBlock.snappedBlock);
+        this.parentBlock.snappedBlock = null;
+        this.parentBlock = null;
+      }
+    }
+    this.x -= dx;
+    this.y -= dy;
+    this.snapPoints.i.x -= dx;
+    this.snapPoints.o.x -= dx;
+    if (this.snapPoints.c != null) {
+      this.snapPoints.c.x -= dx;
+      this.snapPoints.c.y -= dy;
+    }
+    this.snapPoints.i.y -= dy;
+    this.snapPoints.o.y -= dy;
+    this.snappedBlock?.move(dx, dy);
+    this.container.setAttribute("transform", `translate(${this.x}, ${this.y})`);
+  }
+
   createSelf(x: number, y: number): Block {
     return new whileBlock(x, y);
   }
 
-  createShadow(): void {
+  /*createShadow(): void {
     if (this.snap == null) return;
     document.getElementById("shadow")?.remove();
     let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -348,5 +404,5 @@ export class whileBlock extends Block {
         fill="#555555" stroke="#000" stroke-width="1"/>`;
     g.classList.add("block");
     SvgTag.prepend(g);
-  }
+    }*/
 }

@@ -1,5 +1,6 @@
 import { SvgTag, SvgMenuTag, goToBlock, Block, whileBlock, Snap } from "./blocks.js";
 let blockList: Block[] = [];
+let snapList: any = {};
 
 let roomList: string[] = ["test", "xyz", "bar1 xd"];
 
@@ -63,12 +64,13 @@ function initEvents() {
     let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
     //console.log(menu, x);
     if (menu && menu.right > x && mouse.dragBlock) {
+      let child: Block | null = mouse.dragBlock;
+      while (child != null) {
+        blockList.splice(blockList.indexOf(child), 1);
+        snapList[child.id] = undefined;
+        child = child.snappedBlock;
+      }
       mouse.dragBlock.delete();
-      blockList.splice(blockList.indexOf(mouse.dragBlock), 1);
-    }
-
-    if (document.getElementById("shadow")) {
-      mouse.dragBlock?.snap?.snap();
     }
 
     SvgTag.classList.remove("cursorMove");
@@ -104,7 +106,7 @@ function initEvents() {
 
       case mouseAction.dragBlock:
         if (!mouse.dragBlock) return;
-        mouse.dragBlock.move(move[0], move[1]);
+        mouse.dragBlock.move(move[0], move[1], true);
         let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
         //console.log(menu, x);
         if (menu && menu.right > mouse.curPos[0])
@@ -113,26 +115,37 @@ function initEvents() {
 
         //handle snapping between blocks
 
-        let lowestSnap: Snap | null = null;
-        for (let block of blockList) {
-          if (block == mouse.dragBlock) continue;
-          let snap = new Snap(block, mouse.dragBlock);
-          //console.log(snap);
-          if (!lowestSnap && Math.abs(snap.result.x) + Math.abs(snap.result.y) < 50) lowestSnap = snap;
-
-          if (
-            lowestSnap &&
-            Math.abs(snap.result.x) + Math.abs(snap.result.y) <
-              Math.abs(lowestSnap.result.x) + Math.abs(lowestSnap.result.y)
-          )
-            lowestSnap = snap;
+        let child: Block | null = mouse.dragBlock;
+        let foundSnap: Snap | null = null;
+        while (child != null && !foundSnap) {
+          foundSnap = findSnap(child);
+          child = child.snappedBlock;
         }
-        //console.log("low", lowestSnap);
+        if (foundSnap) {
+          foundSnap.shadow(mouse.dragBlock);
+        }
 
-        if (lowestSnap) {
-          mouse.dragBlock.snap = lowestSnap;
-          mouse.dragBlock.createShadow();
-        } else document.getElementById("shadow")?.remove();
+        function findSnap(seeker: Block) {
+          let lowestSnap: Snap | null = null;
+          for (let snap of snapList[seeker.id]) {
+            if (snap.snapped) continue;
+            if (!lowestSnap && snap.sum() < 50) {
+              lowestSnap = snap;
+              continue;
+            }
+
+            if (lowestSnap && snap.sum() < lowestSnap.sum()) lowestSnap = snap;
+          }
+
+          if (lowestSnap) {
+            //seeker.snap = lowestSnap;
+            //seeker.createShadow();
+            //console.log("create shadow");
+            return lowestSnap;
+          }
+          //document.getElementById("shadow")?.remove();
+          return null;
+        }
         break;
     }
   });
@@ -168,7 +181,14 @@ function initMenu() {
       point.y = e.clientY;
       const svgPoint = point.matrixTransform(SvgTag.getScreenCTM()!.inverse());
 
-      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10);
+      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10, { goToOptions: roomList });
+      for (let block of blockList) {
+        let snap = new Snap(mouse.dragBlock, block);
+        if (snapList[mouse.dragBlock.id] == undefined) snapList[mouse.dragBlock.id] = [];
+        snapList[mouse.dragBlock.id].push(snap);
+        if (snapList[block.id] == undefined) snapList[block.id] = [];
+        snapList[block.id].push(snap);
+      }
       blockList.push(mouse.dragBlock);
       subscribeToDrag(mouse.dragBlock.container);
       mouse.dragBlock.draw();
@@ -225,3 +245,8 @@ gotoblock.addOption("valthdhfsg");
 subscribeToDrag(gotoblock.container);
 gotoblock.draw();
 */
+
+document.getElementById("getblocks")?.addEventListener("click", (event) => {
+  console.log(blockList);
+  console.log(snapList);
+});
