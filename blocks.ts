@@ -1,6 +1,12 @@
 var BlockId = 0;
-export var SvgTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-export var SvgMenuTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+export var SvgTag = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "svg",
+);
+export var SvgMenuTag = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "svg",
+);
 document.getElementById("scratch")?.append(SvgTag);
 document.getElementById("menuDiv")?.append(SvgMenuTag);
 
@@ -30,7 +36,10 @@ document.body.onresize = (e) => {
 SvgTag.id = "svgScratch";
 SvgMenuTag.id = "blockMenu";
 SvgMenuTag.classList.add("menu");
-SvgTag.setAttribute("originalSize", `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`);
+SvgTag.setAttribute(
+  "originalSize",
+  `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`,
+);
 
 /**
  * get length in px of text with style
@@ -56,6 +65,12 @@ function getDOMTextWidth(text: string, styleOptions = {}) {
   return width;
 }
 
+enum blockState {
+  normal,
+  menu,
+  shadow,
+}
+
 /**
  * class to handle snapping of 2 blocks
  * @author matkolo1
@@ -63,9 +78,9 @@ function getDOMTextWidth(text: string, styleOptions = {}) {
 export class Snap {
   b1: Block;
   b2: Block;
-  result = { x: 0, y: 0, z: "" };
+  result = { x: 0, y: 0 };
   snapped = false;
-  shade:Block | null = null
+  shade: Block | null = null;
   /**
    * @param b1 block 1
    * @param b2 block 2
@@ -75,65 +90,77 @@ export class Snap {
     this.b2 = b2;
     this.apply();
   }
+
   apply() {
-    let diff: { x: number; y: number; z: string }[] = [];
-    if (this.b2.snappedBlock == null)
+    this.result = { x: 0, y: 0 };
+    let diff: { x: number; y: number }[] = [];
+    if (this.b2.snappedBlock == null && this.b1.parentBlock == null)
       diff.push({
         x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
         y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
-        z: "i",
       });
-    if (this.b1.snappedBlock == null)
+    if (this.b1.snappedBlock == null && this.b2.parentBlock == null)
       diff.push({
         x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
         y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
-        z: "o",
       });
     if (this.b1.snapPoints.c != null && this.b2.snapPoints.c != null) {
       diff.push({
         x: this.b1.snapPoints.c.x - this.b2.snapPoints.c.x,
         y: this.b1.snapPoints.c.y - this.b2.snapPoints.c.y,
-        z: "c",
       });
     }
-    for (let d of diff) {
-      if (this.result.x + this.result.y == 0 || Math.abs(d.x) + Math.abs(d.y) < this.sum()) {
-        this.result = d;
-      }
-    }
+    if (diff.length == 0) return false;
+
+    diff.sort(
+      (a, b) => Math.abs(a.x) + Math.abs(a.y) - (Math.abs(b.x) + Math.abs(b.y)),
+    );
+
+    if (diff[0]) this.result = diff[0];
+
+    return true;
   }
+
   sum() {
     return Math.abs(this.result.x) + Math.abs(this.result.y);
   }
 
-  snap(reverse = false) {
+  snap(heldBlock: Block) {
     this.apply();
-    if (reverse) {
-      console.log("reverse");
-      this.b2.move(-this.result.x, -this.result.y);
-    } else {
-      this.b1.move(this.result.x, this.result.y);
-    }
-    //document.getElementById("shadow")?.remove();
-    switch (this.result.z) {
-      case "i":
-        this.b2.snappedBlock = this.b1;
-        this.b1.parentBlock = this.b2;
-        break;
-      case "o":
-        this.b1.snappedBlock = this.b2;
-        this.b2.parentBlock = this.b1;
-        break;
-      case "c":
-        break;
-    }
+    if (this.sum() > 100) return;
+    console.log(this.result);
+    let [lower, higher] =
+      this.b1.y > this.b2.y ? [this.b1, this.b2] : [this.b2, this.b1];
+    console.log(lower.id, higher.id);
+    if (heldBlock == lower) lower.move(this.result.x, this.result.y);
+    else lower.move(-this.result.x, -this.result.y);
+    higher.snappedBlock = lower;
+    lower.parentBlock = higher;
+    higher.snap = this;
+    this.removeShadow();
     this.snapped = true;
   }
 
-  shadow(block: Block) {
-    if (this.b1 == block) {
-      this.shade = this.b1.createSelf(this.result.x + this.b1.x, this.result.y + this.b1.y, { shadow: true });
-    }
+  shadow(draggedBlock: Block) {
+    //console.log(this.result);
+    this.removeShadow();
+
+    let dx = draggedBlock == this.b1 ? -this.result.x : this.result.x;
+
+    let dy = draggedBlock == this.b1 ? -this.result.y : this.result.y;
+
+    this.shade = draggedBlock.createSelf(
+      draggedBlock.x + dx,
+      draggedBlock.y + dy,
+      { shadow: true },
+    );
+
+    this.shade.draw();
+  }
+
+  removeShadow() {
+    this.shade?.delete();
+    this.shade = null;
   }
 }
 
@@ -150,7 +177,7 @@ export abstract class Block {
   parentBlock: Block | null = null;
   readonly id: number;
   container: SVGGElement;
-  menu: boolean;
+  state: blockState;
   snap: Snap | null = null;
   snapPoints: {
     i: { x: number; y: number };
@@ -164,18 +191,32 @@ export abstract class Block {
    * @param h height
    * @param menu stationary menu item
    */
-  constructor(x: number, y: number, w: number, h: number, menu = false) {
-    this.id = BlockId++;
-    console.log("created block with id: " + this.id);
+  constructor(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    menu = false,
+    shadow = false,
+  ) {
+    if (!shadow) this.id = BlockId++;
+    else this.id = 0;
+    //console.log("created block with id: " + this.id);
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
-    this.menu = menu;
-    this.container = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    this.container.id = "block-" + this.id;
+    if (menu) this.state = blockState.menu;
+    else if (shadow) this.state = blockState.shadow;
+    else this.state = blockState.normal;
+    this.container = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "g",
+    );
+    if (!shadow) this.container.id = "block-" + this.id;
+    else this.container.id = "shadow";
     this.container.style.zIndex = "1";
-    if (!this.menu) {
+    if (this.state != blockState.menu) {
       this.container.classList.add("block");
       SvgTag.append(this.container);
     } else {
@@ -192,8 +233,10 @@ export abstract class Block {
     //console.log(this.parentBlock, this.parentBlock?.snappedBlock, this.snappedBlock);
     if (handHeld) {
       if (this.parentBlock) {
-        console.log(this.parentBlock, this.parentBlock.snappedBlock);
+        //console.log(this.parentBlock, this.parentBlock.snappedBlock);
         this.parentBlock.snappedBlock = null;
+        if (this.parentBlock.snap) this.parentBlock.snap.snapped = false;
+        this.parentBlock.snap = null;
         this.parentBlock = null;
       }
     }
@@ -232,8 +275,8 @@ export class goToBlock extends Block {
    * @param y position y
    * @param menu stationary menu item
    */
-  constructor(x: number, y: number, menu = false) {
-    super(x, y, 190, 70, menu);
+  constructor(x: number, y: number, menu = false, shadow = false) {
+    super(x, y, 190, 70, menu, shadow);
     this.snapPoints = {
       i: { x: 40 + x, y: 10 + y },
       o: { x: 40 + x, y: 80 + y },
@@ -258,8 +301,11 @@ export class goToBlock extends Block {
     this.w = 160 + maxTxtLen;
     let innerhtml = `
       <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h${maxTxtLen + 100}a10 10 90 0010-10v-50a10 10 90 00-10-10H50l-10 10-10-10z"
-        fill="#00f" stroke="#000" stroke-width="1" />
-    <text
+        fill="${
+          this.state != blockState.shadow ? "#00f" : "#555555"
+        } " stroke="#000" stroke-width="1" />`;
+    if (this.state != blockState.shadow) {
+      innerhtml += `<text
         x="12"
         y="42"
         fill="#fff"
@@ -267,7 +313,7 @@ export class goToBlock extends Block {
         font-size="30"
         font-weight="600"
     >go to</text>
-    <foreignObject x="120" y="15" width="${maxTxtLen + 25}" height="40">
+      <foreignObject x="120" y="15" width="${maxTxtLen + 25}" height="40">
         <select
             id="select-${this.id}"
             xmlns="http://www.w3.org/1999/xhtml"
@@ -282,18 +328,24 @@ export class goToBlock extends Block {
                 font-family: monospace;
             "
         >`;
-    for (let option of this.options) {
-      innerhtml += `<option class="select-${this.id}" value="${option.value}">${option.txt}</option>`;
-    }
-    innerhtml += `</select>
+      for (let option of this.options) {
+        innerhtml += `<option class="select-${this.id}" value="${option.value}">${option.txt}</option>`;
+      }
+      innerhtml += `</select>
     </foreignObject>`;
+    }
 
     this.container.innerHTML = innerhtml;
     this.snappedBlock?.draw();
   }
 
   createSelf(x: number, y: number, args: any): Block {
-    let blk = new goToBlock(x, y);
+    let blk: goToBlock;
+    if (!args.shadow) blk = new goToBlock(x, y);
+    else {
+      blk = new goToBlock(x, y, false, true);
+      //console.log("shadow", blk);
+    }
     //console.log(args);
     if (args.goToOptions) {
       for (let opt of args.goToOptions) {

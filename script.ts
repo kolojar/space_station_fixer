@@ -1,6 +1,14 @@
-import { SvgTag, SvgMenuTag, goToBlock, Block, whileBlock, Snap } from "./blocks.js";
+import {
+  SvgTag,
+  SvgMenuTag,
+  goToBlock,
+  Block,
+  whileBlock,
+  Snap,
+} from "./blocks.js";
 let blockList: Block[] = [];
 let snapList: any = {};
+let lastSnap: Snap | null = null;
 
 let roomList: string[] = ["test", "xyz", "bar1 xd"];
 
@@ -60,9 +68,11 @@ function initEvents() {
   });
 
   document.addEventListener("mouseup", (e) => {
+    //menu drop (delete)
+
     let x = e.clientX;
     let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
-    //console.log(menu, x);
+
     if (menu && menu.right > x && mouse.dragBlock) {
       let child: Block | null = mouse.dragBlock;
       while (child != null) {
@@ -71,7 +81,14 @@ function initEvents() {
         child = child.snappedBlock;
       }
       mouse.dragBlock.delete();
+      return;
     }
+
+    //handle snap
+
+    if (mouse.dragBlock && !lastSnap?.snapped) lastSnap?.snap(mouse.dragBlock);
+
+    //cleanup
 
     SvgTag.classList.remove("cursorMove");
     mouse.dragBlock?.container.classList.remove("cursorGrabbing");
@@ -85,7 +102,9 @@ function initEvents() {
     //console.log(mouse.action, mouse);
     mouse.lastPos = mouse.curPos;
     mouse.curPos = [e.clientX, e.clientY];
-    let multPart = Number((SvgTag.getAttribute("originalSize") as string).split(" ")[0]);
+    let multPart = Number(
+      (SvgTag.getAttribute("originalSize") as string).split(" ")[0],
+    );
 
     let viewBox: any = (SvgTag.getAttribute("viewBox") as string).split(" ");
 
@@ -101,50 +120,61 @@ function initEvents() {
       case mouseAction.moveScratch:
         viewBox[0] = Number(viewBox[0]) + move[0];
         viewBox[1] = Number(viewBox[1]) + move[1];
-        SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
+        SvgTag.setAttribute(
+          "viewBox",
+          viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
+        );
         break;
 
       case mouseAction.dragBlock:
         if (!mouse.dragBlock) return;
         mouse.dragBlock.move(move[0], move[1], true);
-        let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
+        let menu = document
+          .getElementById("blockMenu")
+          ?.getBoundingClientRect();
         //console.log(menu, x);
         if (menu && menu.right > mouse.curPos[0])
           document.getElementById("blockMenu")?.classList.add("cursorDelete");
-        else document.getElementById("blockMenu")?.classList.remove("cursorDelete");
+        else
+          document
+            .getElementById("blockMenu")
+            ?.classList.remove("cursorDelete");
 
         //handle snapping between blocks
 
+        if (!snapList[mouse.dragBlock.id]) return;
+
         let child: Block | null = mouse.dragBlock;
-        let foundSnap: Snap | null = null;
-        while (child != null && !foundSnap) {
-          foundSnap = findSnap(child);
+        let bestSnap: Snap | null = null;
+        let bestBlock: Block | null = null;
+        let minDistance = 100;
+
+        while (child != null) {
+          for (const snap of snapList[child.id] ?? []) {
+            if (snap.snapped) continue;
+
+            snap.apply();
+
+            const distance = snap.sum();
+
+            if (distance < minDistance) {
+              minDistance = distance;
+              bestSnap = snap;
+              bestBlock = child;
+            }
+          }
+
           child = child.snappedBlock;
         }
-        if (foundSnap) {
-          foundSnap.shadow(mouse.dragBlock);
+
+        // Update shadow only when the candidate changes
+        if (lastSnap !== bestSnap) {
+          lastSnap?.removeShadow();
+          lastSnap = bestSnap;
         }
 
-        function findSnap(seeker: Block) {
-          let lowestSnap: Snap | null = null;
-          for (let snap of snapList[seeker.id]) {
-            if (snap.snapped) continue;
-            if (!lowestSnap && snap.sum() < 50) {
-              lowestSnap = snap;
-              continue;
-            }
-
-            if (lowestSnap && snap.sum() < lowestSnap.sum()) lowestSnap = snap;
-          }
-
-          if (lowestSnap) {
-            //seeker.snap = lowestSnap;
-            //seeker.createShadow();
-            //console.log("create shadow");
-            return lowestSnap;
-          }
-          //document.getElementById("shadow")?.remove();
-          return null;
+        if (bestSnap && bestBlock) {
+          bestSnap.shadow(bestBlock);
         }
         break;
     }
@@ -159,7 +189,10 @@ function initEvents() {
     viewBox[1] = Number(viewBox[1]) + way / 2;
     viewBox[2] = Number(viewBox[2]) - way;
     viewBox[3] = Number(viewBox[3]) - way;
-    SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
+    SvgTag.setAttribute(
+      "viewBox",
+      viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
+    );
   });
 }
 
@@ -181,15 +214,19 @@ function initMenu() {
       point.y = e.clientY;
       const svgPoint = point.matrixTransform(SvgTag.getScreenCTM()!.inverse());
 
-      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10, { goToOptions: roomList });
+      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10, {
+        goToOptions: roomList,
+      });
       for (let block of blockList) {
         let snap = new Snap(mouse.dragBlock, block);
-        if (snapList[mouse.dragBlock.id] == undefined) snapList[mouse.dragBlock.id] = [];
+        if (snapList[mouse.dragBlock.id] == undefined)
+          snapList[mouse.dragBlock.id] = [];
         snapList[mouse.dragBlock.id].push(snap);
         if (snapList[block.id] == undefined) snapList[block.id] = [];
         snapList[block.id].push(snap);
       }
       blockList.push(mouse.dragBlock);
+      //console.log(snapList);
       subscribeToDrag(mouse.dragBlock.container);
       mouse.dragBlock.draw();
     });
