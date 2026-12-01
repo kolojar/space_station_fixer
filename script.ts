@@ -1,4 +1,11 @@
-import { SvgTag, SvgMenuTag, goToBlock, Block, whileBlock, Snap } from "./blocks.js";
+import {
+  SvgTag,
+  SvgMenuTag,
+  goToBlock,
+  Block,
+  whileBlock,
+  Snap,
+} from "./blocks.js";
 let blockList: Block[] = [];
 
 let roomList: string[] = ["test", "xyz", "bar1 xd"];
@@ -63,6 +70,11 @@ function initEvents() {
     let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
     //console.log(menu, x);
     if (menu && menu.right > x && mouse.dragBlock) {
+      let child: Block | null = mouse.dragBlock;
+      while (child != null) {
+        blockList.splice(blockList.indexOf(child), 1);
+        child = child.snappedBlock;
+      }
       mouse.dragBlock.delete();
       blockList.splice(blockList.indexOf(mouse.dragBlock), 1);
     }
@@ -83,7 +95,9 @@ function initEvents() {
     //console.log(mouse.action, mouse);
     mouse.lastPos = mouse.curPos;
     mouse.curPos = [e.clientX, e.clientY];
-    let multPart = Number((SvgTag.getAttribute("originalSize") as string).split(" ")[0]);
+    let multPart = Number(
+      (SvgTag.getAttribute("originalSize") as string).split(" ")[0],
+    );
 
     let viewBox: any = (SvgTag.getAttribute("viewBox") as string).split(" ");
 
@@ -99,26 +113,39 @@ function initEvents() {
       case mouseAction.moveScratch:
         viewBox[0] = Number(viewBox[0]) + move[0];
         viewBox[1] = Number(viewBox[1]) + move[1];
-        SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
+        SvgTag.setAttribute(
+          "viewBox",
+          viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
+        );
         break;
 
       case mouseAction.dragBlock:
         if (!mouse.dragBlock) return;
-        mouse.dragBlock.move(move[0], move[1]);
-        let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
+        mouse.dragBlock.move(move[0], move[1], true);
+        let menu = document
+          .getElementById("blockMenu")
+          ?.getBoundingClientRect();
         //console.log(menu, x);
         if (menu && menu.right > mouse.curPos[0])
           document.getElementById("blockMenu")?.classList.add("cursorDelete");
-        else document.getElementById("blockMenu")?.classList.remove("cursorDelete");
+        else
+          document
+            .getElementById("blockMenu")
+            ?.classList.remove("cursorDelete");
 
         //handle snapping between blocks
 
         let lowestSnap: Snap | null = null;
+        let child: Block | null = mouse.dragBlock;
         for (let block of blockList) {
           if (block == mouse.dragBlock) continue;
           let snap = new Snap(block, mouse.dragBlock);
           //console.log(snap);
-          if (!lowestSnap && Math.abs(snap.result.x) + Math.abs(snap.result.y) < 50) lowestSnap = snap;
+          if (
+            !lowestSnap &&
+            Math.abs(snap.result.x) + Math.abs(snap.result.y) < 50
+          )
+            lowestSnap = snap;
 
           if (
             lowestSnap &&
@@ -146,7 +173,10 @@ function initEvents() {
     viewBox[1] = Number(viewBox[1]) + way / 2;
     viewBox[2] = Number(viewBox[2]) - way;
     viewBox[3] = Number(viewBox[3]) - way;
-    SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
+    SvgTag.setAttribute(
+      "viewBox",
+      viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
+    );
   });
 }
 
@@ -168,7 +198,7 @@ function initMenu() {
       point.y = e.clientY;
       const svgPoint = point.matrixTransform(SvgTag.getScreenCTM()!.inverse());
 
-      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10);
+      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10, { goToOptions: roomList });
       blockList.push(mouse.dragBlock);
       subscribeToDrag(mouse.dragBlock.container);
       mouse.dragBlock.draw();

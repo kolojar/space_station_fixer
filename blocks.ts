@@ -1,6 +1,12 @@
 var BlockId = 0;
-export var SvgTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-export var SvgMenuTag = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+export var SvgTag = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "svg",
+);
+export var SvgMenuTag = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "svg",
+);
 document.getElementById("scratch")?.append(SvgTag);
 document.getElementById("menuDiv")?.append(SvgMenuTag);
 
@@ -30,7 +36,10 @@ document.body.onresize = (e) => {
 SvgTag.id = "svgScratch";
 SvgMenuTag.id = "blockMenu";
 SvgMenuTag.classList.add("menu");
-SvgTag.setAttribute("originalSize", `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`);
+SvgTag.setAttribute(
+  "originalSize",
+  `${Math.floor(document.body.offsetWidth * 0.4)} ${document.body.offsetHeight}`,
+);
 
 /**
  * get length in px of text with style
@@ -95,7 +104,8 @@ export class Snap {
     for (let d of diff) {
       if (
         this.result.x + this.result.y == 0 ||
-        Math.abs(d.x) + Math.abs(d.y) < Math.abs(this.result.x) + Math.abs(this.result.y)
+        Math.abs(d.x) + Math.abs(d.y) <
+          Math.abs(this.result.x) + Math.abs(this.result.y)
       ) {
         this.result = d;
       }
@@ -157,7 +167,10 @@ export abstract class Block {
     this.w = w;
     this.h = h;
     this.menu = menu;
-    this.container = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    this.container = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "g",
+    );
     this.container.id = "block-" + this.id;
     this.container.style.zIndex = "1";
     if (!this.menu) {
@@ -173,7 +186,16 @@ export abstract class Block {
   abstract draw(): void;
   abstract createSelf(...args: any[]): Block;
 
-  move(dx: number, dy: number) {
+  move(dx: number, dy: number, handHeld = false) {
+    //console.log(this.parentBlock, this.parentBlock?.snappedBlock, this.snappedBlock);
+    if (handHeld) {
+      if (this.parentBlock) {
+        console.log(this.parentBlock, this.parentBlock.snappedBlock);
+        this.parentBlock.snappedBlock = null;
+        this.parentBlock = null;
+      }
+    }
+    //console.log(dx, dy);
     this.x -= dx;
     this.y -= dy;
     this.snapPoints.i.x -= dx;
@@ -268,8 +290,15 @@ export class goToBlock extends Block {
     this.snappedBlock?.draw();
   }
 
-  createSelf(x: number, y: number): Block {
-    return new goToBlock(x, y);
+  createSelf(x: number, y: number, args: any): Block {
+    let blk = new goToBlock(x, y);
+    //console.log(args);
+    if (args.goToOptions) {
+      for (let opt of args.goToOptions) {
+        blk.addOption(opt);
+      }
+    }
+    return blk;
   }
 
   addOption(value: string, txt = value): void {
@@ -283,7 +312,10 @@ export class goToBlock extends Block {
     let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.id = "shadow";
     g.style.zIndex = "1";
-    g.setAttribute("transform", `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`);
+    g.setAttribute(
+      "transform",
+      `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`,
+    );
 
     g.innerHTML = `
       <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h100a10 10 90 0010-10v-50a10 10 90 00-10-10H50l-10 10-10-10z"
@@ -343,7 +375,10 @@ export class whileBlock extends Block {
     let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.id = "shadow";
     g.style.zIndex = "1";
-    g.setAttribute("transform", `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`);
+    g.setAttribute(
+      "transform",
+      `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`,
+    );
     g.innerHTML = `<path d="M0 10A10 10 0 0110 0h250a10 10 0 0110 10v20a10 10 0 01-10 10H70l-10 10-10-10H30A10 10 0 0020 50v50a10 10 0 0010 10h20l10 10 10-10h190a10 10 0 0110 10 10 10 0 01-10 10H10A10 10 0 010 120Z"
         fill="#555555" stroke="#000" stroke-width="1"/>`;
     g.classList.add("block");
