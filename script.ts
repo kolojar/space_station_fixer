@@ -79,8 +79,15 @@ function initEvents() {
       blockList.splice(blockList.indexOf(mouse.dragBlock), 1);
     }
 
+    mouse.dragBlock?.move(
+      (mouse.dragBlock.x % 1) - 1,
+      (mouse.dragBlock.y % 1) - 1,
+    );
+
     if (document.getElementById("shadow")) {
-      mouse.dragBlock?.snap?.snap();
+      for (let block of blockList) {
+        block.snap?.snap();
+      }
     }
 
     SvgTag.classList.remove("cursorMove");
@@ -136,29 +143,85 @@ function initEvents() {
         //handle snapping between blocks
 
         let lowestSnap: Snap | null = null;
+        let lowestBlock: Block | null = null;
+        let reverse = false;
         let child: Block | null = mouse.dragBlock;
+        let dragStackTop = mouse.dragBlock;
+        let dragStackBottom: Block | null = null;
+        while (dragStackBottom == null) {
+          if (child.snappedBlock) {
+            child = child.snappedBlock;
+            continue;
+          }
+          dragStackBottom = child;
+        }
+
+        console.log(dragStackTop, dragStackBottom);
+        //check for closest snap
         for (let block of blockList) {
           if (block == mouse.dragBlock) continue;
-          let snap = new Snap(block, mouse.dragBlock);
-          //console.log(snap);
+
+          let top: Block | null = null;
+          let kid: Block | null = block;
+          while (top == null) {
+            if (kid.parentBlock) {
+              kid = kid.parentBlock;
+              continue;
+            }
+            top = kid;
+          }
+          let snapTop = new Snap(0, top, dragStackBottom);
           if (
             !lowestSnap &&
-            Math.abs(snap.result.x) + Math.abs(snap.result.y) < 50
-          )
-            lowestSnap = snap;
-
+            Math.abs(snapTop.result.x) + Math.abs(snapTop.result.y) < 100
+          ) {
+            lowestSnap = snapTop;
+            lowestBlock = top;
+            reverse = true;
+          }
           if (
             lowestSnap &&
-            Math.abs(snap.result.x) + Math.abs(snap.result.y) <
+            Math.abs(snapTop.result.x) + Math.abs(snapTop.result.y) <
               Math.abs(lowestSnap.result.x) + Math.abs(lowestSnap.result.y)
-          )
-            lowestSnap = snap;
-        }
-        //console.log("low", lowestSnap);
+          ) {
+            lowestSnap = snapTop;
+            lowestBlock = top;
+            reverse = true;
+          }
+          //console.log("top", snapTop);
 
-        if (lowestSnap) {
-          mouse.dragBlock.snap = lowestSnap;
-          mouse.dragBlock.createShadow();
+          let bottom: Block | null = null;
+          kid = block;
+          while (bottom == null) {
+            if (kid.snappedBlock) {
+              kid = kid.snappedBlock;
+              continue;
+            }
+            bottom = kid;
+          }
+          let snapBottom = new Snap(1, bottom, dragStackTop);
+          if (
+            !lowestSnap &&
+            Math.abs(snapBottom.result.x) + Math.abs(snapBottom.result.y) < 100
+          ) {
+            lowestSnap = snapBottom;
+            lowestBlock = dragStackTop;
+          }
+          if (
+            lowestSnap &&
+            Math.abs(snapBottom.result.x) + Math.abs(snapBottom.result.y) <
+              Math.abs(lowestSnap.result.x) + Math.abs(lowestSnap.result.y)
+          ) {
+            lowestSnap = snapBottom;
+            lowestBlock = dragStackTop;
+          }
+          //console.log("bottom", snapBottom);
+        }
+        console.log("low", lowestSnap, lowestBlock);
+
+        if (lowestSnap && lowestBlock) {
+          lowestBlock.snap = lowestSnap;
+          lowestBlock.createShadow(reverse);
         } else document.getElementById("shadow")?.remove();
         break;
     }
@@ -198,7 +261,9 @@ function initMenu() {
       point.y = e.clientY;
       const svgPoint = point.matrixTransform(SvgTag.getScreenCTM()!.inverse());
 
-      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10, { goToOptions: roomList });
+      mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10, {
+        goToOptions: roomList,
+      });
       blockList.push(mouse.dragBlock);
       subscribeToDrag(mouse.dragBlock.container);
       mouse.dragBlock.draw();
@@ -255,3 +320,7 @@ gotoblock.addOption("valthdhfsg");
 subscribeToDrag(gotoblock.container);
 gotoblock.draw();
 */
+
+document.getElementById("btn")?.addEventListener("click", (event) => {
+  console.log(blockList);
+});

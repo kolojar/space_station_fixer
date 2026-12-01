@@ -70,61 +70,46 @@ function getDOMTextWidth(text: string, styleOptions = {}) {
  * @author matkolo1
  */
 export class Snap {
+  side: 0 | 1;
   b1: Block;
   b2: Block;
-  result = { x: 0, y: 0, z: "" };
+  result = { x: 1000, y: 1000 };
   /**
+   * @param size top or bottom
    * @param b1 block to try snapping to
    * @param b2 held block
    */
-  constructor(b1: Block, b2: Block) {
-    this.b1 = b1;
-    this.b2 = b2;
+  constructor(side: 0 | 1, b1: Block, b2: Block) {
+    this.side = side;
+    [this.b1, this.b2] = [b1, b2];
     this.apply();
   }
   apply() {
-    let diff: { x: number; y: number; z: string }[] = [];
-    diff.push({
-      x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
-      y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
-      z: "i",
-    });
-    diff.push({
-      x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
-      y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
-      z: "o",
-    });
-    if (this.b1.snapPoints.c != null && this.b2.snapPoints.c != null) {
-      diff.push({
-        x: this.b1.snapPoints.c.x - this.b2.snapPoints.c.x,
-        y: this.b1.snapPoints.c.y - this.b2.snapPoints.c.y,
-        z: "c",
-      });
-    }
-    for (let d of diff) {
-      if (
-        this.result.x + this.result.y == 0 ||
-        Math.abs(d.x) + Math.abs(d.y) <
-          Math.abs(this.result.x) + Math.abs(this.result.y)
-      ) {
-        this.result = d;
-      }
-    }
+    if (this.side == 0)
+      this.result = {
+        x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
+        y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
+      };
+
+    if (this.side == 1)
+      this.result = {
+        x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
+        y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
+      };
   }
 
   snap() {
-    this.b2.move(-this.result.x, -this.result.y);
     document.getElementById("shadow")?.remove();
-    switch (this.result.z) {
-      case "i":
+    switch (this.side) {
+      case 0:
+        this.b1.move(this.result.x, this.result.y);
         this.b2.snappedBlock = this.b1;
         this.b1.parentBlock = this.b2;
         break;
-      case "o":
+      case 1:
+        this.b2.move(-this.result.x, -this.result.y);
         this.b1.snappedBlock = this.b2;
         this.b2.parentBlock = this.b1;
-        break;
-      case "c":
         break;
     }
     this.b2.snap = null;
@@ -190,7 +175,7 @@ export abstract class Block {
     //console.log(this.parentBlock, this.parentBlock?.snappedBlock, this.snappedBlock);
     if (handHeld) {
       if (this.parentBlock) {
-        console.log(this.parentBlock, this.parentBlock.snappedBlock);
+        //console.log(this.parentBlock, this.parentBlock.snappedBlock);
         this.parentBlock.snappedBlock = null;
         this.parentBlock = null;
       }
@@ -215,7 +200,7 @@ export abstract class Block {
     this.container.remove();
   }
 
-  abstract createShadow(): void;
+  abstract createShadow(reverse: boolean): void;
 }
 
 /**
@@ -306,7 +291,7 @@ export class goToBlock extends Block {
     this.options.push({ value: value, txt: txt });
   }
 
-  createShadow(): void {
+  createShadow(reverse = false): void {
     if (this.snap == null) return;
     document.getElementById("shadow")?.remove();
     let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -314,7 +299,7 @@ export class goToBlock extends Block {
     g.style.zIndex = "1";
     g.setAttribute(
       "transform",
-      `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`,
+      `translate(${this.x + (reverse ? -this.snap.result.x : this.snap.result.x)}, ${this.y + (reverse ? -this.snap.result.y : this.snap.result.y)})`,
     );
 
     g.innerHTML = `
