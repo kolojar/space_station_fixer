@@ -7,6 +7,8 @@ import {
   Snap,
 } from "./blocks.js";
 let blockList: Block[] = [];
+let snapList: any = {};
+let lastSnap: Snap | null = null;
 
 let roomList: string[] = ["test", "xyz", "bar1 xd"];
 
@@ -66,9 +68,11 @@ function initEvents() {
   });
 
   document.addEventListener("mouseup", (e) => {
+    //menu drop (delete)
+
     let x = e.clientX;
     let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
-    //console.log(menu, x);
+
     if (menu && menu.right > x && mouse.dragBlock) {
       let child: Block | null = mouse.dragBlock;
       while (child != null) {
@@ -76,7 +80,7 @@ function initEvents() {
         child = child.snappedBlock;
       }
       mouse.dragBlock.delete();
-      blockList.splice(blockList.indexOf(mouse.dragBlock), 1);
+      return;
     }
 
     mouse.dragBlock?.move(
@@ -265,6 +269,7 @@ function initMenu() {
         goToOptions: roomList,
       });
       blockList.push(mouse.dragBlock);
+      //console.log(snapList);
       subscribeToDrag(mouse.dragBlock.container);
       mouse.dragBlock.draw();
     });
