@@ -77,22 +77,18 @@ function initEvents() {
       let child: Block | null = mouse.dragBlock;
       while (child != null) {
         blockList.splice(blockList.indexOf(child), 1);
+        snapList[child.id] = undefined;
         child = child.snappedBlock;
       }
       mouse.dragBlock.delete();
       return;
     }
 
-    mouse.dragBlock?.move(
-      (mouse.dragBlock.x % 1) - 1,
-      (mouse.dragBlock.y % 1) - 1,
-    );
+    //handle snap
 
-    if (document.getElementById("shadow")) {
-      for (let block of blockList) {
-        block.snap?.snap();
-      }
-    }
+    if (mouse.dragBlock && !lastSnap?.snapped) lastSnap?.snap(mouse.dragBlock);
+
+    //cleanup
 
     SvgTag.classList.remove("cursorMove");
     mouse.dragBlock?.container.classList.remove("cursorGrabbing");
@@ -146,87 +142,40 @@ function initEvents() {
 
         //handle snapping between blocks
 
-        let lowestSnap: Snap | null = null;
-        let lowestBlock: Block | null = null;
-        let reverse = false;
+        if (!snapList[mouse.dragBlock.id]) return;
+
         let child: Block | null = mouse.dragBlock;
-        let dragStackTop = mouse.dragBlock;
-        let dragStackBottom: Block | null = null;
-        while (dragStackBottom == null) {
-          if (child.snappedBlock) {
-            child = child.snappedBlock;
-            continue;
+        let bestSnap: Snap | null = null;
+        let bestBlock: Block | null = null;
+        let minDistance = 100;
+
+        while (child != null) {
+          for (const snap of snapList[child.id] ?? []) {
+            if (snap.snapped) continue;
+
+            snap.apply();
+
+            const distance = snap.sum();
+
+            if (distance < minDistance) {
+              minDistance = distance;
+              bestSnap = snap;
+              bestBlock = child;
+            }
           }
-          dragStackBottom = child;
+
+          child = child.snappedBlock;
         }
 
-        console.log(dragStackTop, dragStackBottom);
-        //check for closest snap
-        for (let block of blockList) {
-          if (block == mouse.dragBlock) continue;
-
-          let top: Block | null = null;
-          let kid: Block | null = block;
-          while (top == null) {
-            if (kid.parentBlock) {
-              kid = kid.parentBlock;
-              continue;
-            }
-            top = kid;
-          }
-          let snapTop = new Snap(0, top, dragStackBottom);
-          if (
-            !lowestSnap &&
-            Math.abs(snapTop.result.x) + Math.abs(snapTop.result.y) < 100
-          ) {
-            lowestSnap = snapTop;
-            lowestBlock = top;
-            reverse = true;
-          }
-          if (
-            lowestSnap &&
-            Math.abs(snapTop.result.x) + Math.abs(snapTop.result.y) <
-              Math.abs(lowestSnap.result.x) + Math.abs(lowestSnap.result.y)
-          ) {
-            lowestSnap = snapTop;
-            lowestBlock = top;
-            reverse = true;
-          }
-          //console.log("top", snapTop);
-
-          let bottom: Block | null = null;
-          kid = block;
-          while (bottom == null) {
-            if (kid.snappedBlock) {
-              kid = kid.snappedBlock;
-              continue;
-            }
-            bottom = kid;
-          }
-          let snapBottom = new Snap(1, bottom, dragStackTop);
-          if (
-            !lowestSnap &&
-            Math.abs(snapBottom.result.x) + Math.abs(snapBottom.result.y) < 100
-          ) {
-            lowestSnap = snapBottom;
-            lowestBlock = dragStackTop;
-          }
-          if (
-            lowestSnap &&
-            Math.abs(snapBottom.result.x) + Math.abs(snapBottom.result.y) <
-              Math.abs(lowestSnap.result.x) + Math.abs(lowestSnap.result.y)
-          ) {
-            lowestSnap = snapBottom;
-            lowestBlock = dragStackTop;
-          }
-          //console.log("bottom", snapBottom);
+        // Update shadow only when the candidate changes
+        if (lastSnap !== bestSnap) {
+          lastSnap?.removeShadow();
+          lastSnap = bestSnap;
         }
-        console.log("low", lowestSnap, lowestBlock);
 
-        if (lowestSnap && lowestBlock) {
-          lowestBlock.snap = lowestSnap;
-          lowestBlock.createShadow(reverse);
-        } else document.getElementById("shadow")?.remove();
+        if (bestSnap && bestBlock) {
+          bestSnap.shadow(bestBlock);
+        }
         break;
     }
   });
@@ -268,6 +217,14 @@ function initMenu() {
       mouse.dragBlock = item.createSelf(svgPoint.x - 10, svgPoint.y - 10, {
         goToOptions: roomList,
       });
+      for (let block of blockList) {
+        let snap = new Snap(mouse.dragBlock, block);
+        if (snapList[mouse.dragBlock.id] == undefined)
+          snapList[mouse.dragBlock.id] = [];
+        snapList[mouse.dragBlock.id].push(snap);
+        if (snapList[block.id] == undefined) snapList[block.id] = [];
+        snapList[block.id].push(snap);
+      }
       blockList.push(mouse.dragBlock);
       //console.log(snapList);
       subscribeToDrag(mouse.dragBlock.container);
@@ -326,6 +283,7 @@ subscribeToDrag(gotoblock.container);
 gotoblock.draw();
 */
 
-document.getElementById("btn")?.addEventListener("click", (event) => {
+document.getElementById("getblocks")?.addEventListener("click", (event) => {
   console.log(blockList);
+  console.log(snapList);
 });

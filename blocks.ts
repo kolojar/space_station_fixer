@@ -76,51 +76,91 @@ enum blockState {
  * @author matkolo1
  */
 export class Snap {
-  side: 0 | 1;
   b1: Block;
   b2: Block;
-  result = { x: 1000, y: 1000 };
+  result = { x: 0, y: 0 };
+  snapped = false;
+  shade: Block | null = null;
   /**
-   * @param size top or bottom
-   * @param b1 block to try snapping to
-   * @param b2 held block
+   * @param b1 block 1
+   * @param b2 block 2
    */
-  constructor(side: 0 | 1, b1: Block, b2: Block) {
-    this.side = side;
-    [this.b1, this.b2] = [b1, b2];
+  constructor(b1: Block, b2: Block) {
+    this.b1 = b1;
+    this.b2 = b2;
     this.apply();
   }
 
   apply() {
-    if (this.side == 0)
-      this.result = {
+    this.result = { x: 0, y: 0 };
+    let diff: { x: number; y: number }[] = [];
+    if (this.b2.snappedBlock == null && this.b1.parentBlock == null)
+      diff.push({
         x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
         y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
-      };
-
-    if (this.side == 1)
-      this.result = {
+      });
+    if (this.b1.snappedBlock == null && this.b2.parentBlock == null)
+      diff.push({
         x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
         y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
-      };
+      });
+    if (this.b1.snapPoints.c != null && this.b2.snapPoints.c != null) {
+      diff.push({
+        x: this.b1.snapPoints.c.x - this.b2.snapPoints.c.x,
+        y: this.b1.snapPoints.c.y - this.b2.snapPoints.c.y,
+      });
+    }
+    if (diff.length == 0) return false;
+
+    diff.sort(
+      (a, b) => Math.abs(a.x) + Math.abs(a.y) - (Math.abs(b.x) + Math.abs(b.y)),
+    );
+
+    if (diff[0]) this.result = diff[0];
+
+    return true;
   }
 
-  snap() {
-    document.getElementById("shadow")?.remove();
-    switch (this.side) {
-      case 0:
-        this.b1.move(this.result.x, this.result.y);
-        this.b2.snappedBlock = this.b1;
-        this.b1.parentBlock = this.b2;
-        break;
-      case 1:
-        this.b2.move(-this.result.x, -this.result.y);
-        this.b1.snappedBlock = this.b2;
-        this.b2.parentBlock = this.b1;
-        break;
-    }
-    this.b2.snap = null;
-    this.b1.snap = null;
+  sum() {
+    return Math.abs(this.result.x) + Math.abs(this.result.y);
+  }
+
+  snap(heldBlock: Block) {
+    this.apply();
+    if (this.sum() > 100) return;
+    console.log(this.result);
+    let [lower, higher] =
+      this.b1.y > this.b2.y ? [this.b1, this.b2] : [this.b2, this.b1];
+    console.log(lower.id, higher.id);
+    if (heldBlock == lower) lower.move(this.result.x, this.result.y);
+    else lower.move(-this.result.x, -this.result.y);
+    higher.snappedBlock = lower;
+    lower.parentBlock = higher;
+    higher.snap = this;
+    this.removeShadow();
+    this.snapped = true;
+  }
+
+  shadow(draggedBlock: Block) {
+    //console.log(this.result);
+    this.removeShadow();
+
+    let dx = draggedBlock == this.b1 ? -this.result.x : this.result.x;
+
+    let dy = draggedBlock == this.b1 ? -this.result.y : this.result.y;
+
+    this.shade = draggedBlock.createSelf(
+      draggedBlock.x + dx,
+      draggedBlock.y + dy,
+      { shadow: true },
+    );
+
+    this.shade.draw();
+  }
+
+  removeShadow() {
+    this.shade?.delete();
+    this.shade = null;
   }
 }
 
@@ -166,12 +206,15 @@ export abstract class Block {
     this.y = y;
     this.w = w;
     this.h = h;
-    this.menu = menu;
+    if (menu) this.state = blockState.menu;
+    else if (shadow) this.state = blockState.shadow;
+    else this.state = blockState.normal;
     this.container = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "g",
     );
-    this.container.id = "block-" + this.id;
+    if (!shadow) this.container.id = "block-" + this.id;
+    else this.container.id = "shadow";
     this.container.style.zIndex = "1";
     if (this.state != blockState.menu) {
       this.container.classList.add("block");
@@ -192,6 +235,8 @@ export abstract class Block {
       if (this.parentBlock) {
         //console.log(this.parentBlock, this.parentBlock.snappedBlock);
         this.parentBlock.snappedBlock = null;
+        if (this.parentBlock.snap) this.parentBlock.snap.snapped = false;
+        this.parentBlock.snap = null;
         this.parentBlock = null;
       }
     }
@@ -215,7 +260,7 @@ export abstract class Block {
     this.container.remove();
   }
 
-  abstract createShadow(reverse: boolean): void;
+  //abstract createShadow(): void;
 }
 
 /**
@@ -295,7 +340,12 @@ export class goToBlock extends Block {
   }
 
   createSelf(x: number, y: number, args: any): Block {
-    let blk = new goToBlock(x, y);
+    let blk: goToBlock;
+    if (!args.shadow) blk = new goToBlock(x, y);
+    else {
+      blk = new goToBlock(x, y, false, true);
+      //console.log("shadow", blk);
+    }
     //console.log(args);
     if (args.goToOptions) {
       for (let opt of args.goToOptions) {
@@ -311,16 +361,13 @@ export class goToBlock extends Block {
     //console.log(this.options);
   }
 
-  createShadow(reverse = false): void {
+  /*createShadow(): void {
     if (this.snap == null) return;
     document.getElementById("shadow")?.remove();
     let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.id = "shadow";
     g.style.zIndex = "1";
-    g.setAttribute(
-      "transform",
-      `translate(${this.x + (reverse ? -this.snap.result.x : this.snap.result.x)}, ${this.y + (reverse ? -this.snap.result.y : this.snap.result.y)})`,
-    );
+    g.setAttribute("transform", `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`);
 
     g.innerHTML = `
       <path d="M10 0a10 10 90 00-10 10v50a10 10 90 0010 10h20l10 10 10-10h100a10 10 90 0010-10v-50a10 10 90 00-10-10H50l-10 10-10-10z"
@@ -404,10 +451,7 @@ export class whileBlock extends Block {
     let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.id = "shadow";
     g.style.zIndex = "1";
-    g.setAttribute(
-      "transform",
-      `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`,
-    );
+    g.setAttribute("transform", `translate(${this.x + this.snap.result.x}, ${this.y + this.snap.result.y})`);
     g.innerHTML = `<path d="M0 10A10 10 0 0110 0h250a10 10 0 0110 10v20a10 10 0 01-10 10H70l-10 10-10-10H30A10 10 0 0020 50v50a10 10 0 0010 10h20l10 10 10-10h190a10 10 0 0110 10 10 10 0 01-10 10H10A10 10 0 010 120Z"
         fill="#555555" stroke="#000" stroke-width="1"/>`;
     g.classList.add("block");
