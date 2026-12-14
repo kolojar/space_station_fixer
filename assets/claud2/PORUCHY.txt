@@ -1,0 +1,15 @@
+Stroj; porucha; co ji spustí; co se stane bez opravy; oprava
+Transformátor, levá část; spálené vinutí; dlouhý plný výkon; stanice bez proudu; měděná cívka
+Transformátor, pravá část; spálená pojistka (1 ze 3); přepětí; slabší výkon, při všech třech nic; pojistka
+Generátor; prasklý článek; zaplavení vodou; poloviční výkon; repair kit
+Nádrž H2; únik plynu; zásah mikrometeoritem; ubývá vodík; repair kit
+Vodní nádržka; ucpaná trubka; nikdo nečepuje vodu; zaplaví generátor; repair kit
+HEAT, levá část (tavicí blok); spálená spirála; běží naprázdno bez ledu; není voda; měděná cívka
+Ox; zanesené elektrody; po určitém počtu cyklů; dochází kyslík; měď
+FAB; zadřené rameno; opotřebení; nejdou vyrábět díly; RUKAMA (podržet tlačítko, trvá dlouho) nebo motor = okamžitě
+RES; zaseknutý drtič; opotřebení; nejsou suroviny; RUKAMA (podržet tlačítko, trvá dlouho) nebo repair kit = okamžitě
+Catcher (2×); roztržená síť; velký asteroid; poloviční / žádný přísun; železo
+Rafinerie (později); přehřátí; dvě výroby po sobě; únik paliva; repair kit + chladič
+
+Overlay sprity: PORUCHA_*.png. Pusť normální idle animaci stroje a přes ni na stejnou pozici overlay (stejně velký snímek, 24 snímků ve smyčce, animace od cx = 1).
+PORUCHA_heat sedí na HEAT_L.png (snímek 256×256). Rafinerie má zatím vlastní animaci RAFINERIE_porucha. RES a Catcher ještě nemají sprite.
