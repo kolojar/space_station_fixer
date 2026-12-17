@@ -1,0 +1,35 @@
+enum mouseAction {
+  none,
+  dragBlock,
+  moveScratch,
+  moveMap,
+}
+enum itemList {
+  iron,
+  repair_kit,
+  ice,
+  water,
+  oxygen,
+  hydrogen,
+  fuse,
+  copper,
+  copper_coil,
+  stone,
+  silicon,
+  PCB,
+  motor,
+  compUnit,
+  coal,
+  rocket_fuel,
+  cooler,
+  pump,
+  panel,
+  heat_shield,
+}
+enum asteroidList {
+  ice,
+  iron,
+  copper,
+  silicon,
+  coal,
+}

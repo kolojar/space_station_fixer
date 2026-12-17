@@ -1,21 +1,14 @@
 import { SvgTag, SvgMenuTag, goToBlock, Block, whileBlock, Snap } from "./blocks.js";
 let blockList: Block[] = [];
-
-let roomList: string[] = ["test", "xyz", "bar1 xd"];
-
-enum mouseAction {
-  none,
-  dragBlock,
-  moveScratch,
-  moveMap,
+declare global {
+  var mouse: {
+    action: mouseAction;
+    lastPos: [number, number];
+    curPos: [number, number];
+    dragBlock: Block | null;
+  };
 }
-
-let mouse: {
-  action: mouseAction;
-  lastPos: [number, number];
-  curPos: [number, number];
-  dragBlock: Block | null;
-} = {
+globalThis.mouse = {
   action: mouseAction.none,
   lastPos: [0, 0],
   curPos: [0, 0],
@@ -28,18 +21,10 @@ let mouse: {
  */
 function initTimer() {
   let totalSeconds = 0;
-  const minutesLabel = document.getElementById("minutes") as HTMLElement;
-  const secondsLabel = document.getElementById("seconds") as HTMLElement;
-
-  function pad(val: number) {
-    return val > 9 ? val : "0" + val;
-  }
 
   function setTime() {
     if (!document.hasFocus()) return;
     ++totalSeconds;
-    secondsLabel.innerHTML = pad(totalSeconds % 60) as string;
-    minutesLabel.innerHTML = pad(Math.floor(totalSeconds / 60)) as string;
   }
 
   setInterval(setTime, 1000);
