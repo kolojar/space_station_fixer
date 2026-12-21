@@ -1,45 +1,36 @@
-STOR (storage) - file descriptions
-==================================
+STOR (storage) - file descriptions, animations 2x longer
+=========================================================
 
 Common format (1x native pixel size: 1 image pixel = 1 game pixel)
 - Every PNG sheet uses 240x176 px frames, 12 fps.
-- 25 columns: column 0 is a label (text in Czech, smoothed), frames are cx = 1..24.
+- 25 columns: column 0 is a label (text in English), frames are cx = 1..24.
 - cy = row number, starting at 0.
+- All animations are TWICE as long as before: the movements were re-rendered with twice as many frames
+  (not just repeated), so they are slower and smoother. Same design as before.
 
-Item files (6000x880, 5 rows each)
-  cy 0-1  REQUEST: the player takes the item out of storage (48 frames: cy 0, then cy 1)
-  cy 2-3  STORE: the player puts the item into storage (48 frames: cy 2, then cy 3)
-  cy 4    NOT IN STOCK: the player asks for an item that is not there (24 frames)
+Item files (6000x1760, 10 rows each)
+  cy 0-3  REQUEST: the player takes the item out of storage (96 frames: cy 0, 1, 2, 3 in this order; was 48)
+  cy 4-7  STORE: the player puts the item into storage (96 frames: cy 4, 5, 6, 7; was 48)
+  cy 8-9  NOT IN STOCK: the player asks for an item that is not there (48 frames: cy 8, 9; was 24)
 
-  STOR_iron.png                   item 0: iron
-  STOR_repair_kit.png             item 1: repair kit
-  STOR_ice.png                    item 2: ice
-  STOR_water.png                  item 3: water
-  STOR_oxygen.png                 item 4: oxygen
-  STOR_hydrogen.png               item 5: hydrogen
-  STOR_fuse.png                   item 9: fuse
-  STOR_copper_coil.png            item 10: copper coil
-  STOR_copper.png                 item 11: copper
-  STOR_silicon.png                item 13: silicon
-  STOR_circuit_board.png          item 14: circuit board
-  STOR_motor.png                  item 15: motor
-  STOR_control_unit.png           item 16: control unit
-  STOR_carbon.png                 item 18: carbon
-  STOR_rocket_fuel.png            item 19: rocket fuel
-  STOR_glass.png                  item 20: glass
-  STOR_cooler.png                 item 21: cooler
-  STOR_pump.png                   item 22: pump
-  STOR_stone.png                  item 23: stone
-  STOR_building_panel.png         item 24: building panel
-  STOR_heat_shield.png            item 25: heat shield
+  STOR_iron.png, STOR_repair_kit.png, STOR_ice.png, STOR_water.png, STOR_oxygen.png, STOR_hydrogen.png,
+  STOR_fuse.png, STOR_copper_coil.png, STOR_copper.png, STOR_silicon.png, STOR_circuit_board.png,
+  STOR_motor.png, STOR_control_unit.png, STOR_carbon.png, STOR_rocket_fuel.png, STOR_glass.png,
+  STOR_cooler.png, STOR_pump.png, STOR_stone.png, STOR_building_panel.png, STOR_heat_shield.png
+  (item ids: 0 iron, 1 repair kit, 2 ice, 3 water, 4 oxygen, 5 hydrogen, 9 fuse, 10 copper coil, 11 copper,
+   13 silicon, 14 circuit board, 15 motor, 16 control unit, 18 carbon, 19 rocket fuel, 20 glass, 21 cooler,
+   22 pump, 23 stone, 24 building panel, 25 heat shield)
 
 Other files
-  STOR_idle.png (6000x1760, 10 rows)
-      Idle. cy 0 idle, cy 1 door closing, cy 2-9 idle with a capsule passing by (8 parts).
-  STOR_new_item.png (6000x880, 5 rows)
+  STOR_idle.png (6000x3344, 19 rows)
+      cy 0      idle loop (24 frames, unchanged)
+      cy 1-2    door closing (48 frames; was 24)
+      cy 3-18   idle with a capsule passing by (384 frames, 3 passes; was 192). The capsule moves twice as slowly,
+                the background loops (air flow, pistons) keep their old speed and the whole loop repeats seamlessly.
+  STOR_new_item.png (6000x1760, 10 rows)
       Template for items added later: same rows as an item file, but without the icon.
-      Draw the new item's icon on top in the game (rows 0-3, see the two files below).
+      Draw the new item's icon on top in the game (rows 0-7, see the two files below).
   STOR_new_item_request_positions.txt
-      Icon positions for the REQUEST animation (rows 0-1).
+      Icon positions for the REQUEST animation (rows 0-3, 96 frames).
   STOR_new_item_store_positions.txt
-      Icon positions for the STORE animation (rows 2-3).
+      Icon positions for the STORE animation (rows 4-7, 96 frames).

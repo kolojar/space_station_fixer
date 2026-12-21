@@ -121,7 +121,7 @@ function initEvents() {
           dragStackBottom = child;
         }
 
-        console.log(dragStackTop, dragStackBottom);
+        //console.log(dragStackTop, dragStackBottom);
         //check for closest snap
         for (let block of blockList) {
           if (block == mouse.dragBlock) continue;
@@ -182,6 +182,9 @@ function initEvents() {
           lowestBlock.snap = lowestSnap;
           lowestBlock.createShadow(reverse);
         } else document.getElementById("shadow")?.remove();
+        break;
+      case mouseAction.moveMap:
+        ctx.translate(-mouse.lastPos[0] + mouse.curPos[0], -mouse.lastPos[1] + mouse.curPos[1]);
         break;
     }
   });
