@@ -1,6 +1,2 @@
-script.js
-2d.js
-blocks.js
 .zed/
-definitions.js
-enums.js
+*.js

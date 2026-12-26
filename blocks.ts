@@ -46,7 +46,6 @@ SvgTag.setAttribute(
  * @param text original text
  * @param styleOptions text styling
  * @returns length in px
- * @author matkolo1
  */
 function getDOMTextWidth(text: string, styleOptions = {}) {
   const div = document.createElement("div");
@@ -67,7 +66,6 @@ function getDOMTextWidth(text: string, styleOptions = {}) {
 
 /**
  * class to handle snapping of 2 blocks
- * @author matkolo1
  */
 export class Snap {
   side: 0 | 1;
@@ -85,13 +83,13 @@ export class Snap {
     this.apply();
   }
   apply() {
-    if (this.side == 0)
+    if (this.side == 0 && this.b1.snapPoints.i)
       this.result = {
         x: this.b1.snapPoints.i.x - this.b2.snapPoints.o.x,
         y: this.b1.snapPoints.i.y - this.b2.snapPoints.o.y,
       };
 
-    if (this.side == 1)
+    if (this.side == 1 && this.b2.snapPoints.i)
       this.result = {
         x: this.b1.snapPoints.o.x - this.b2.snapPoints.i.x,
         y: this.b1.snapPoints.o.y - this.b2.snapPoints.i.y,
@@ -112,31 +110,30 @@ export class Snap {
         this.b2.parentBlock = this.b1;
         break;
     }
-    this.b2.snap = null;
-    this.b1.snap = null;
+    delete this.b2.snap;
+    delete this.b1.snap;
   }
 }
 
 /**
  * general block class
- * @author matkolo1
  */
 export abstract class Block {
   x: number;
   y: number;
   w: number;
   h: number;
-  snappedBlock: Block | null = null;
-  parentBlock: Block | null = null;
+  snappedBlock?: Block;
+  parentBlock?: Block;
   readonly id: number;
   container: SVGGElement;
   menu: boolean;
-  snap: Snap | null = null;
+  snap?: Snap;
   snapPoints: {
-    i: { x: number; y: number };
+    i?: { x: number; y: number };
     o: { x: number; y: number };
-    c: { x: number; y: number } | null;
-  } = { i: { x: 0, y: 0 }, o: { x: 0, y: 0 }, c: null };
+    c?: { x: number; y: number };
+  } = { i: { x: 0, y: 0 }, o: { x: 0, y: 0 } };
   /**
    * @param x position x
    * @param y position y
@@ -146,7 +143,7 @@ export abstract class Block {
    */
   constructor(x: number, y: number, w: number, h: number, menu = false) {
     this.id = BlockId++;
-    console.log("created block with id: " + this.id);
+    //console.log("created block with id: " + this.id);
     this.x = x;
     this.y = y;
     this.w = w;
@@ -176,20 +173,20 @@ export abstract class Block {
     if (handHeld) {
       if (this.parentBlock) {
         //console.log(this.parentBlock, this.parentBlock.snappedBlock);
-        this.parentBlock.snappedBlock = null;
-        this.parentBlock = null;
+        delete this.parentBlock.snappedBlock;
+        delete this.parentBlock;
       }
     }
     //console.log(dx, dy);
     this.x -= dx;
     this.y -= dy;
-    this.snapPoints.i.x -= dx;
+    if (this.snapPoints.i) this.snapPoints.i.x -= dx;
     this.snapPoints.o.x -= dx;
     if (this.snapPoints.c != null) {
       this.snapPoints.c.x -= dx;
       this.snapPoints.c.y -= dy;
     }
-    this.snapPoints.i.y -= dy;
+    if (this.snapPoints.i) this.snapPoints.i.y -= dy;
     this.snapPoints.o.y -= dy;
     this.snappedBlock?.move(dx, dy);
     this.container.setAttribute("transform", `translate(${this.x}, ${this.y})`);
@@ -204,11 +201,48 @@ export abstract class Block {
 }
 
 /**
- * class representing "go to" statement in scratch editor
- * @author matkolo1
+ * class representing "start" block in scratch editor
  */
-export class goToBlock extends Block {
-  options: { value: string; txt: string }[] = [];
+export class StartBlock extends Block {
+  /**
+   * @param x position x
+   * @param y position y
+   * @param menu stationary menu item
+   */
+  constructor(x: number, y: number, menu = false) {
+    super(x, y, 190, 70, menu);
+    this.snapPoints = {
+      i: { x: 40 + x, y: 10 + y },
+      o: { x: 40 + x, y: 80 + y },
+    };
+  }
+
+  draw() {
+    let innerhtml = `
+        <path d="M80 0s80 0 80 40v20a10 10 90 01-10 10H50l-10 10-10-10H10A10 10 90 010 60V40C0 0 80 0 80 0Z"
+          fill="#00f" stroke="#000" stroke-width="1" />
+      <text
+          x="12"
+          y="42"
+          fill="#fff"
+          font-family="monospace"
+          font-size="30"
+          font-weight="600"
+      >start</text>`;
+    this.container.innerHTML = innerhtml;
+    this.snappedBlock?.draw();
+  }
+  createSelf(...args: any[]): Block {
+    return this;
+  }
+  createShadow(reverse: boolean): void {}
+}
+
+/**
+ * class representing "go to" statement in scratch editor
+ */
+export class GoToBlock extends Block {
+  options: { value: rooms; txt: string }[] = [];
 
   /**
    * @param x position x
@@ -220,7 +254,6 @@ export class goToBlock extends Block {
     this.snapPoints = {
       i: { x: 40 + x, y: 10 + y },
       o: { x: 40 + x, y: 80 + y },
-      c: null,
     };
   }
 
@@ -275,8 +308,8 @@ export class goToBlock extends Block {
     this.snappedBlock?.draw();
   }
 
-  createSelf(x: number, y: number, args: any): Block {
-    let blk = new goToBlock(x, y);
+  createSelf(x: number, y: number, args: any): GoToBlock {
+    let blk = new GoToBlock(x, y);
     //console.log(args);
     if (args.goToOptions) {
       for (let opt of args.goToOptions) {
@@ -286,8 +319,7 @@ export class goToBlock extends Block {
     return blk;
   }
 
-  addOption(value: string, txt = value): void {
-    if (txt == null) txt = value;
+  addOption(value: rooms, txt = rooms[value]): void {
     this.options.push({ value: value, txt: txt });
   }
 
@@ -308,13 +340,18 @@ export class goToBlock extends Block {
     g.classList.add("block");
     SvgTag.prepend(g);
   }
+
+  getOption(): rooms {
+    return Number(
+      (document.getElementById("select-" + this.id) as HTMLSelectElement).value,
+    );
+  }
 }
 
 /**
  * class representing "while" statement in scratch editor
- * @author matkolo1
  */
-export class whileBlock extends Block {
+export class WhileBlock extends Block {
   /**
    * @param x position x
    * @param y position y
@@ -325,7 +362,6 @@ export class whileBlock extends Block {
     this.snapPoints = {
       i: { x: 60 + x, y: 120 + y },
       o: { x: 60 + x, y: 60 + y },
-      c: null,
     };
   }
 
@@ -351,7 +387,7 @@ export class whileBlock extends Block {
   }
 
   createSelf(x: number, y: number): Block {
-    return new whileBlock(x, y);
+    return new WhileBlock(x, y);
   }
 
   createShadow(): void {

@@ -1,5 +1,20 @@
-import { SvgTag, SvgMenuTag, goToBlock, Block, whileBlock, Snap } from "./blocks.js";
+import {
+  SvgTag,
+  SvgMenuTag,
+  StartBlock,
+  GoToBlock,
+  Block,
+  WhileBlock,
+  Snap,
+} from "./blocks.js";
+//console.log(Number(SvgTag.getAttribute("viewBox")!.split(" ")[3]) / 3);
 let blockList: Block[] = [];
+let startBlock = new StartBlock(
+  Number(SvgTag.getAttribute("viewBox")!.split(" ")[3]) / 3,
+  100,
+);
+blockList.push(startBlock);
+startBlock.draw();
 declare global {
   var mouse: {
     action: mouseAction;
@@ -17,7 +32,6 @@ globalThis.mouse = {
 
 /**
  * initializes a timer
- * @author matkolo1
  */
 function initTimer() {
   let totalSeconds = 0;
@@ -32,7 +46,6 @@ function initTimer() {
 
 /**
  * add event listener to mouse
- * @author matkolo1
  */
 function initEvents() {
   SvgTag.addEventListener("mousedown", (e) => {
@@ -51,13 +64,16 @@ function initEvents() {
       let child: Block | null = mouse.dragBlock;
       while (child != null) {
         blockList.splice(blockList.indexOf(child), 1);
-        child = child.snappedBlock;
+        child = child.snappedBlock ?? null;
       }
       mouse.dragBlock.delete();
       blockList.splice(blockList.indexOf(mouse.dragBlock), 1);
     }
 
-    mouse.dragBlock?.move((mouse.dragBlock.x % 1) - 1, (mouse.dragBlock.y % 1) - 1);
+    mouse.dragBlock?.move(
+      (mouse.dragBlock.x % 1) - 1,
+      (mouse.dragBlock.y % 1) - 1,
+    );
 
     if (document.getElementById("shadow")) {
       for (let block of blockList) {
@@ -77,7 +93,9 @@ function initEvents() {
     //console.log(mouse.action, mouse);
     mouse.lastPos = mouse.curPos;
     mouse.curPos = [e.clientX, e.clientY];
-    let multPart = Number((SvgTag.getAttribute("originalSize") as string).split(" ")[0]);
+    let multPart = Number(
+      (SvgTag.getAttribute("originalSize") as string).split(" ")[0],
+    );
 
     let viewBox: any = (SvgTag.getAttribute("viewBox") as string).split(" ");
 
@@ -93,17 +111,25 @@ function initEvents() {
       case mouseAction.moveScratch:
         viewBox[0] = Number(viewBox[0]) + move[0];
         viewBox[1] = Number(viewBox[1]) + move[1];
-        SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
+        SvgTag.setAttribute(
+          "viewBox",
+          viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
+        );
         break;
 
       case mouseAction.dragBlock:
         if (!mouse.dragBlock) return;
         mouse.dragBlock.move(move[0], move[1], true);
-        let menu = document.getElementById("blockMenu")?.getBoundingClientRect();
+        let menu = document
+          .getElementById("blockMenu")
+          ?.getBoundingClientRect();
         //console.log(menu, x);
         if (menu && menu.right > mouse.curPos[0])
           document.getElementById("blockMenu")?.classList.add("cursorDelete");
-        else document.getElementById("blockMenu")?.classList.remove("cursorDelete");
+        else
+          document
+            .getElementById("blockMenu")
+            ?.classList.remove("cursorDelete");
 
         //handle snapping between blocks
 
@@ -136,7 +162,10 @@ function initEvents() {
             top = kid;
           }
           let snapTop = new Snap(0, top, dragStackBottom);
-          if (!lowestSnap && Math.abs(snapTop.result.x) + Math.abs(snapTop.result.y) < 100) {
+          if (
+            !lowestSnap &&
+            Math.abs(snapTop.result.x) + Math.abs(snapTop.result.y) < 100
+          ) {
             lowestSnap = snapTop;
             lowestBlock = top;
             reverse = true;
@@ -162,7 +191,10 @@ function initEvents() {
             bottom = kid;
           }
           let snapBottom = new Snap(1, bottom, dragStackTop);
-          if (!lowestSnap && Math.abs(snapBottom.result.x) + Math.abs(snapBottom.result.y) < 100) {
+          if (
+            !lowestSnap &&
+            Math.abs(snapBottom.result.x) + Math.abs(snapBottom.result.y) < 100
+          ) {
             lowestSnap = snapBottom;
             lowestBlock = dragStackTop;
           }
@@ -176,7 +208,7 @@ function initEvents() {
           }
           //console.log("bottom", snapBottom);
         }
-        console.log("low", lowestSnap, lowestBlock);
+        //console.log("low", lowestSnap, lowestBlock);
 
         if (lowestSnap && lowestBlock) {
           lowestBlock.snap = lowestSnap;
@@ -184,7 +216,10 @@ function initEvents() {
         } else document.getElementById("shadow")?.remove();
         break;
       case mouseAction.moveMap:
-        ctx.translate(-mouse.lastPos[0] + mouse.curPos[0], -mouse.lastPos[1] + mouse.curPos[1]);
+        ctx.translate(
+          -mouse.lastPos[0] + mouse.curPos[0],
+          -mouse.lastPos[1] + mouse.curPos[1],
+        );
         break;
     }
   });
@@ -198,14 +233,47 @@ function initEvents() {
     viewBox[1] = Number(viewBox[1]) + way / 2;
     viewBox[2] = Number(viewBox[2]) - way;
     viewBox[3] = Number(viewBox[3]) - way;
-    SvgTag.setAttribute("viewBox", viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3]);
+    SvgTag.setAttribute(
+      "viewBox",
+      viewBox[0] + " " + viewBox[1] + " " + viewBox[2] + " " + viewBox[3],
+    );
   });
+
+  document.getElementById("play")!.addEventListener("click", (e) => {
+    if (log) console.log("get code from blocks");
+    let child: Block | undefined = startBlock;
+    let playList: Block[] = [];
+    while (child) {
+      playList.push(child);
+      if (log) console.log(child);
+      if (log && child.constructor === GoToBlock)
+        console.log((child as GoToBlock).getOption());
+      child = child?.snappedBlock;
+    }
+    if (log) console.log("intel end");
+    playList.splice(0, 1);
+    playStep(playList);
+    if (log) console.log("play end");
+  });
+}
+
+async function playStep(playlist: Block[]) {
+  if (!playlist[0]) return;
+  let current = playlist[0];
+  if (log) console.log("step", playlist, current);
+  playlist.splice(0, 1);
+
+  switch (current.constructor) {
+    case GoToBlock:
+      await goTo((current as GoToBlock).getOption());
+  }
+  if (log) console.log("step end");
 }
 
 function initMenu() {
   let menuItems: Block[] = [];
-  let gtb = new goToBlock(50, 50, true);
-  let wb = new whileBlock(50, 200, true);
+  let gtb = new GoToBlock(50, 50, true);
+  let wb = new WhileBlock(50, 200, true);
   menuItems.push(gtb, wb);
 
   menuItems.forEach((item) => {
@@ -234,7 +302,6 @@ function initMenu() {
  * find block by id from blockList
  * @param id block id
  * @returns block | null
- * @author matkolo1
  */
 function findBlockById(id: number): Block | null {
   for (let block of blockList) if (block.id == id) return block;
@@ -244,7 +311,6 @@ function findBlockById(id: number): Block | null {
 /**
  * adds drag event to element
  * @param element html element to drag
- * @author matkolo1
  */
 function subscribeToDrag(element: any) {
   element.addEventListener(

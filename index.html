@@ -23,6 +23,37 @@
                 left: 0;
                 z-index: 10;
             }
+            .controls {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                z-index: 20;
+                height: 5%;
+                width: 100%;
+                display: flex;
+                justify-content: space-around;
+            }
+            .rectButton {
+                height: 75%;
+                width: fit-content;
+                border-radius: 10px;
+                border-style: none;
+            }
+            .rectButton:hover {
+                transform: translateY(-2px);
+                filter: brightness(1.08);
+                box-shadow: 0 5px 14px rgba(0, 0, 0, 0.15);
+            }
+            .rectButton:active {
+                transform: scale(0.96);
+            }
+            .play {
+                background: green;
+            }
+            .stop {
+                background: red;
+            }
+
             .menuBlock {
                 cursor: copy;
             }
@@ -52,7 +83,32 @@
         <!--<button id="btn">H</button>
         <span id="minutes"></span><span id="seconds"></span>-->
 
-        <div class="menuDiv" id="menuDiv"></div>
+        <div class="menuDiv" id="menuDiv">
+            <div class="controls" id="controls">
+                <button id="play" class="rectButton play">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 640 640"
+                        style="height: 100%"
+                    >
+                        <path
+                            d="M187.2 100.9C174.8 94.1 159.8 94.4 147.6 101.6C135.4 108.8 128 121.9 128 136L128 504C128 518.1 135.5 531.2 147.6 538.4C159.7 545.6 174.8 545.9 187.2 539.1L523.2 355.1C536 348.1 544 334.6 544 320C544 305.4 536 291.9 523.2 284.9L187.2 100.9z"
+                        />
+                    </svg>
+                </button>
+                <button id="stop" class="rectButton stop">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 640 640"
+                        style="height: 100%"
+                    >
+                        <path
+                            d="M160 96L480 96C515.3 96 544 124.7 544 160L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160C96 124.7 124.7 96 160 96z"
+                        />
+                    </svg>
+                </button>
+            </div>
+        </div>
         <div
             id="scratch"
             style="
@@ -64,9 +120,11 @@
                 background-color: rgb(50, 50, 50, 0.4);
             "
         ></div>
+        <div id="eventHandler" style="display: none"></div>
         <script src="./enums.js"></script>
         <script type="module" src="./script.js"></script>
-        <script type="module" src="./2d.js"></script>
+        <script src="./2d.js"></script>
+        <script src="./commands.js"></script>
         <!--<script>
             document.addEventListener("contextmenu", (event) => {
                 event.preventDefault();

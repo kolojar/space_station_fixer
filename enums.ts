@@ -16,14 +16,14 @@ enum itemList {
   copper_coil,
   stone,
   silicon,
-  PCB,
+  circuit_board,
   motor,
-  compUnit,
-  coal,
+  control_unit,
+  carbon,
   rocket_fuel,
   cooler,
   pump,
-  panel,
+  building_panel,
   heat_shield,
 }
 enum asteroidList {
@@ -32,4 +32,23 @@ enum asteroidList {
   copper,
   silicon,
   coal,
+}
+
+function getEnumKeys<T extends object>(e: T): (keyof T)[] {
+  return Object.keys(e).filter((k) => isNaN(Number(k))) as (keyof T)[];
+}
+
+enum rooms {
+  STOR,
+  GEN,
+  HEAT,
+  Ox,
+  HIB,
+  FAB,
+  CATCH,
+  RES,
+  THR,
+  ASS,
+  CPT,
+  ROCKET,
 }

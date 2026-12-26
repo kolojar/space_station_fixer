@@ -1,0 +1,74 @@
+# Space Station Fixer – návrh levelů (verze 1)
+
+Pro žáky 8.–9. třídy, tahově. Raketové palivo a rafinerie jsou vynechané. Stroje a receptury podle RECEPTY.txt (v33).
+Limity bloků a tahů jsou ODHAD, je potřeba je ověřit v prototypu.
+
+## Pravidla
+- Jeden blok = jeden tah. goto stojí tolik tahů, kolik je vzdálenost (výtah = 2).
+- Robot unese 1 item. Asteroid je velký a jde jen do RES.
+- turnOn spustí stroj, ten pracuje N tahů sám (HEAT 2, Ox 2, RES 3, FAB 2, ASS 3). Robot mezitím může jít dělat jinou věc (hlavní zdroj optimalizace).
+- get/put vždy u stroje, u kterého robot stojí. Když výstup ještě není hotový, blok skončí chybou "ještě není hotovo".
+- Stroje bez proudu nepracují: FAB, ASS, RES, HEAT, Ox běží jen při zapnutém generátoru.
+- Chyby se ukazují na bloku (např. "Ruce mám plné.", "Stroj nemá proud.").
+- Hvězdy: 1 = splněno, 2 = do limitu bloků, 3 = do limitu bloků i tahů.
+- Odemykání bloků: wait, repeat N×, if (podmínka) přibývají postupně.
+
+## Světy a stroje
+Sklad (STOR) drží start. Catcher dodává asteroidy, RES je rozpadá. Dál HEAT, Ox, Generátor+trafo, FAB, ASS, HIB, THR, Stavba.
+
+## Level 0 – Rozcvička s itemy (jen STOR a generátor; goto, get, put, turnOn)
+Generátor spaluje vodík z nádrže H2. Voda je jeho vedlejší produkt a plní vodní nádržku (2 místa). Když je plná, generátor se zastaví.
+- 0A První přenos: STOR vydá vodík. Odnes ho do nádrže H2 a zapni generátor (asi 5 bloků).
+- 0B Odpad: generátor potřebuje 3 vodíky a robot unese jen jeden. Po spuštění se plní vodní nádržka. Hráč musí vodu vyndat (get) a uložit do STOR (put), jinak generátor stojí (asi 14 bloků).
+- 0C Plné ruce: robot začíná s mědí v ruce. Musí ji nejdřív vrátit do STOR (put), jinak "Ruce mám plné". Potom 0B znovu.
+  Zápletka: nic se nevyhazuje, každý item musí někam. Učí get/put, limit jednoho itemu a vedlejší produkt.
+
+## Level 1 – Světlo (blok: goto, get, put, turnOn)
+Stroje: STOR, HEAT, Ox, generátor.
+- 1A: led → HEAT → voda → Ox → vodík (a kyslík). Vodík do generátoru, zapnout.
+- 1B Koloběh vody: generátor vrací vodu. Ta se dá znovu do Oxu, takže stačí jeden led. Hráč má dva způsoby: hodně ledu a málo chození, nebo jeden led a recyklaci. Kyslík je potřeba odnést do HIB nebo STOR, protože nádrž Oxu má jen 2 místa.
+  Zápletka: HEAT a Ox běží zároveň, hráč se učí využít čekání. Odhad: ~16 bloků, limit ★★ 18.
+
+## Level 2 – Pojistka (přibývá repair)
+Stroje: generátor, trafo, FAB, STOR.
+- 2A: trafo má prasklou pojistku. Pojistka je v STOR. Oprav trafo, zapni generátor.
+- 2B: pojistka ve STOR došla. Měď → FAB → cívka → FAB → pojistka. FAB nemá proud bez generátoru, generátor běží a trafo bez pojistky přepálí. Správné pořadí: nejdřív proud (level 1), pak FAB, pak repair, nakonec trafo.
+  Zápletka: pořadí a závislosti. V tahu 12 praskne druhá pojistka (událost).
+
+## Level 3 – Chladič a motor (přibývá wait, repeat)
+Stroje: Catcher, RES, HEAT, FAB, ASS.
+- 3A: železný asteroid → RES → železo; ASS chladič = železo + voda (led → HEAT).
+- 3B: motor = cívka (měď → FAB) + železo. Dvě výroby na dvou strojích, hráč se učí čekat (wait) a opakovat přenos železa (repeat).
+  Odhad: ~20 bloků, limit ★★ 22.
+
+## Level 4 – Sklo a deska (opakování z levelu 3)
+Stroje: Catcher, RES, Ox, FAB, ASS.
+- Cíl: deska = cívka (měď → FAB) + sklo. Sklo = křemík (křemíkový asteroid → RES) + kyslík (Ox z vody).
+- 3A: jen sklo (RES + Ox + ASS).
+- 3B: celá deska. ASS bere dva vstupy a spustí se až s oběma; hráč musí přenést po jednom a nesmí je pomíchat.
+  Zápletka: tři dodavatelské řetězce a jeden spojovací stroj. repeat 2× vydrží u opakovaného přenosu.
+  Limit ★★ ~22 bloků.
+
+## Level 5 – Dýchání (přibývá if)
+Stroje: Catcher, RES (kámen navíc), FAB (kámen → panel), HIB, Stavba.
+- Cíl: odemknout místnost HIB. Potřebuje 2 panely (kámen z RES) a kyslík do HIB.
+- Událost: trup má trhlinu. if "trhlina" → záplata trupu (1 panel). Hráč nesmí použít poslední panel na místnost, dokud nezalepil trup.
+  Zápletka: událost je náhodná v rozmezí tahů, program musí obstát při různých situacích (if).
+
+## Level 6 – Orbita (omezení skladu)
+Stroje: Catcher, RES, STOR, THR.
+- Cíl: zvednout orbitu stanice. Potřebuje 3× kámen do THR. Kámen padá z každého asteroidu při rozpadu v RES.
+- STOR má jen 4 místa, plný sklad odrazí asteroid (Catcher). Hráč musí asteroidy brát v pořadí, aby se kameny stíhaly spotřebovat.
+  Zápletka: plánování zdrojů, žádný nový blok. Zkouška všeho předchozího.
+
+## Level 7 – Odlet (finále, bez paliva)
+Stroje: celá stanice.
+- Cíl: řídicí jednotka (deska + čerpadlo) a 2 tepelné štíty (panel + uhlík). Čerpadlo = motor (cívka + železo) + chladič (železo + voda).
+- Dlouhá verze hry: 4 štíty. Krátká: 2.
+  Zápletka: nejdelší řetěz, souběh 6 strojů, limit bloků nutí použít repeat a if.
+  Odhad: ~35 bloků, limit ★★ 38.
+
+## Další nápady (až bude prototyp)
+- Denní výzva: stejná mapa, žebříček podle počtu bloků.
+- Ladění: tlačítko krok, rychlost, zvýrazněný blok, tahy a energie nahoře.
+- Otevřené: co s hard lockem (shořelé trafo = FAB nevyrobí díl)? Návrh: ruční klika, viz PREDAVKA.md.
