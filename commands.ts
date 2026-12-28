@@ -38,7 +38,7 @@ async function goTo(place: rooms) {
         );
         if (room.pos.x <= player.pos.x) {
           resolve;
-        } else player.pos = { x: player.pos.x + 2, y: player.pos.y };
+        } else player.pos.x -= 2; //= { x: player.pos.x - 2, y: player.pos.y };
       }
     });
   } else {
@@ -64,7 +64,7 @@ async function goTo(place: rooms) {
         );
         if (room.pos.x <= player.pos.x) {
           resolve;
-        } else player.pos = { x: player.pos.x + 2, y: player.pos.y };
+        } else player.pos.x += 2; //= { x: player.pos.x + 2, y: player.pos.y };
       }
     });
   }

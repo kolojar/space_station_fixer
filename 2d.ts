@@ -10,13 +10,15 @@ let Pos = { x: 0, y: 0, last: { x: 0, y: 0 } };
 }
 globalThis.*/
 let ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+/** list of drawable objects */
 let drawList: drawable[] = [];
-let fileList: HTMLImageElement[] = [];
+
 let map = new Image();
 map.src = "./assets/inUse/MAPA_stanice_kratka.png";
 let bg = new Image();
 bg.src = "./assets/inUse/MAPA_pozadi_velke.png";
 
+/**  */
 interface drawable {
   draw(): void | boolean;
   id: string;
@@ -39,7 +41,9 @@ function draw(t: number) {
       //console.log(d.id);
       d.draw();
     }
-    document.getElementById("eventHandler")?.dispatchEvent(new CustomEvent("clock"))
+    document
+      .getElementById("eventHandler")
+      ?.dispatchEvent(new CustomEvent("clock"));
     lastFrame = t;
   }
   requestAnimationFrame(draw);
@@ -61,7 +65,7 @@ enum AnimationState {
 
 class Sprite implements drawable {
   //pos on canvas
-  pos: { x: number; y: number } = { x: 0, y: 0 };
+  pos: Position = { x: 0, y: 0 };
   //1 frame size
   size: { w: number; h: number } = { w: 16, h: 16 };
   //location of frame
@@ -96,8 +100,8 @@ class Sprite implements drawable {
     os?: string;
   } = { remain: 0 };
   log: boolean;
-  aMovement: Record<string, { x: number; y: number }[]> = {};
-  oMovement: Record<string, { x: number; y: number }[]> = {};
+  aMovement: Record<string, Position[]> = {};
+  oMovement: Record<string, Position[]> = {};
   id: string;
   eventHandler: HTMLElement;
 
@@ -115,7 +119,6 @@ class Sprite implements drawable {
   addFile(filename: string, posX: number, posY: number, w: number, h: number) {
     var img = new Image();
     img.src = filename;
-    fileList.push(img);
     this.fileList.push({ file: img, x: posX, y: posY, w: w, h: h });
   }
 
@@ -407,19 +410,86 @@ class Sprite implements drawable {
 }
 
 class Model implements drawable {
-  spriteList: { sprite: Sprite; relPos: { x: number; y: number } }[] = [];
+  /** array of sprites added to {@link Model} */
+  spriteList: SpriteObj[] = [];
+
+  /**
+   * array of synchronized animations for sprites in {@link Model.spriteList}
+   *
+   * add new by {@link Model.addSync()}
+   */
   syncList = new Map<
     string,
     {
+      /** true | function to determine if animaitons should be played */
       play: boolean | (() => boolean) | (() => boolean[]);
+      /**
+       * array of animation names for synchronization
+       *
+       * all properties can be undefined
+       *
+       * all properties can use `{value | function}` which is assigned when {@link Model.playSync} is called from {@link Model.customObject}
+       *
+       * must be the same lenght as {@link Model.getDrawableSprites()}
+       *
+       * @param name name of oneshot to play
+       * @param anim name of animation to play
+       * @param wait number of {@link draw} cycles to wait until oneshot is played (works only with `name`)
+       */
       list: { wait?: number; name?: string; anim?: string }[];
     }
   >();
-  private _pos: { x: number; y: number } = { x: 0, y: 0 };
-  public get pos(): { x: number; y: number } {
-    return this._pos;
+
+  /**
+   * holds position of this {@link Model}
+   * @private
+   */
+  private _pos: Position = { x: 0, y: 0 };
+
+  /**
+   * getter for pos with getters for single properties of pos object (x, y)
+   *
+   * also adds setters for properties of pos object (x, y)
+   *
+   * @example
+   * ```ts
+   * console.log(Model.pos); // {x:12, y:3}
+   * console.log(Model.pos.x, Model.pos.y); // 12 3
+   * Model.pos.x = 6;
+   * Model.pos.y = 13;
+   * ```
+   *
+   * @author Leo AI <https://brave.com/leo/>
+   */
+  get pos() {
+    const self = this;
+    let obj: Position = { x: this._pos.x, y: this._pos.y };
+
+    for (const prop of ["x", "y"] as const) {
+      Object.defineProperty(obj, prop, {
+        get: () => self._pos[prop],
+        set: (value: number) => {
+          self._pos[prop] = value;
+          for (const spriteItem of self.spriteList) {
+            spriteItem.sprite.pos[prop] = value + spriteItem.relPos[prop];
+          }
+        },
+        enumerable: true,
+      });
+    }
+
+    return obj;
   }
-  public set pos(value: { x: number; y: number }) {
+
+  /**
+   * setter for full pos object
+   *
+   * @example
+   * ```ts
+   * Model.pos = {x:10, y:15}
+   * ```
+   */
+  set pos(value: Position) {
     this._pos = value;
     for (let spriteItem of this.spriteList) {
       spriteItem.sprite.pos = {
@@ -428,13 +498,30 @@ class Model implements drawable {
       };
     }
   }
-  //for model specific info and functions
+
+  /**
+   * Record of properties for each {@link Model}
+   *
+   * can be used for specifying {@link syncList} names
+   */
   customObject: Record<
     string,
     string | number | boolean | ((...param: any) => number | string | boolean)
   > = {};
+  /**
+   * used to for debugging by `console.log`
+   * @defaultValue false
+   */
   log: boolean;
+  /**
+   * unique identifier
+   *
+   * later used for id in {@link Model.eventHandler}
+   */
   id: string;
+  /**
+   * element on which events are emmited end can be caught
+   */
   eventHandler: HTMLElement;
 
   constructor(id: string, x: number, y: number, log = false) {
@@ -449,14 +536,24 @@ class Model implements drawable {
   }
 
   draw() {
-    for (let spriteObj of this.spriteList) {
+    for (let spriteObj of this.getDrawableSprites()) {
       spriteObj.sprite.draw();
     }
   }
 
-  addSprite(sprite: Sprite, relPos: { x: number; y: number }) {
+  /**
+   * add Sprite to spriteList
+   *
+   * @param sprite Sprite entry
+   * @param relPos relative position from Model positon
+   * @param options options for sprites
+   * @param options.draw if false, sprite will not be drawn
+   */
+  addSprite(sprite: Sprite, relPos: Position, options?: { draw?: boolean }) {
     sprite.pos = { x: this.pos.x + relPos.x, y: this.pos.y + relPos.y };
-    this.spriteList.push({ sprite: sprite, relPos: relPos });
+    let obj: SpriteObj = { sprite: sprite, relPos: relPos };
+    if (options?.draw) obj.draw = options.draw;
+    this.spriteList.push(obj);
   }
 
   addSync(
@@ -464,7 +561,7 @@ class Model implements drawable {
     play: boolean | (() => boolean) | (() => boolean[]),
     ...spriteAnim: { name?: string; wait?: number; anim?: string }[]
   ) {
-    if (spriteAnim.length < this.spriteList.length) return;
+    if (spriteAnim.length < this.getDrawableSprites().length) return;
     this.syncList.set(name, { play: play, list: spriteAnim });
   }
 
@@ -490,10 +587,11 @@ class Model implements drawable {
     this.eventHandler.dispatchEvent(
       new CustomEvent("playSync", { detail: { sync: name, play: playDiff } }),
     );
-    for (let i = 0; i < this.spriteList.length; i++) {
+    let drawableSprites = this.getDrawableSprites();
+    for (let i = 0; i < drawableSprites.length; i++) {
       if (!sync.list[i] || (playDiff && !playDiff[i])) continue;
       if (this.log) console.log(sync.list[i]);
-      let sprite = this.spriteList[i]?.sprite;
+      let sprite = drawableSprites[i]?.sprite;
       if (sync.list[i]!.name) {
         let thisSync = sync.list[i]!.name!.replace(/\{(\w+)\}/g, (_, key) => {
           const val = this.customObject[key];
@@ -518,6 +616,19 @@ class Model implements drawable {
       }
     }
     return [true];
+  }
+
+  /**
+   * loops through {@link spriteList} and returns {@link SpriteObj| SpriteObj[]} without {@link Sprite | sprites}
+   * specified by draw option in {@link Model.addSprite}
+   * @returns drawable {@link SpriteObj | sprites}
+   */
+  getDrawableSprites(): SpriteObj[] {
+    let drawableSprites: typeof this.spriteList = [];
+    for (let spriteObj of this.spriteList) {
+      if (spriteObj.draw != false) drawableSprites.push(spriteObj);
+    }
+    return drawableSprites;
   }
 }
 
@@ -628,12 +739,12 @@ function definePlayer() {
     return res;
   }
   item.addAnimation("off", copy24x(33));
-  for (let i of getEnumKeys(itemList)) {
+  for (let i of getEnumKeys(itemTypes)) {
     //console.log(i, itemList[i]);
-    item.addOneshot("takeL-" + i, copy24x(itemList[i]!), "off");
-    item.addOneshot("takeR-" + i, copy24x(itemList[i]!), "off");
-    item.addOneshot("putL-" + i, copy24x(itemList[i]!), "off");
-    item.addOneshot("putR-" + i, copy24x(itemList[i]!), "off");
+    item.addOneshot("takeL-" + i, copy24x(itemTypes[i]!), "off");
+    item.addOneshot("takeR-" + i, copy24x(itemTypes[i]!), "off");
+    item.addOneshot("putL-" + i, copy24x(itemTypes[i]!), "off");
+    item.addOneshot("putR-" + i, copy24x(itemTypes[i]!), "off");
   } //add movement animation
 
   //player.addSprite(item, { x: 0, y: 0 });
@@ -873,7 +984,7 @@ function defineSTOR() {
     lStor.customObject[item] = 0;
   }
 
-  for (let i of getEnumKeys(itemList)) {
+  for (let i of getEnumKeys(itemTypes)) {
     addItemToStorage(i, stor);
   }
 
@@ -1200,19 +1311,28 @@ function defineGEN() {
 
   return gen;
 }
-/*function defineElevators(left = true) {
-  //let elevatorL = new Model(72, 96);
+function defineElevators(left = true) {
+  let elevatorL = new Model("elevatorL", 656, 96);
 
-  let e = new Sprite(72, 96);
-  let d = new Sprite(72, 96);
-}*/ //only definition
+  let e = new Sprite("elevator_cabinL", 72, 96);
+  e.addFile("./assets/inUse/VYTAH_pozadi.png", 72, 0, 1, 1);
+  e.addAnimation("idle", [{ x: 0, y: 0, file: 0 }]);
+  let d = new Sprite("elevator_doorL", 72, 96);
+  d.addFile("./assets/inUse/VYTAH_dvere.png", 72, 0, 8, 2);
+  d.addAnimation("idle", [{ x: 0, y: 1, file: 0 }]);
+  d.addAnimation("closed", [{ x: 0, y: 0, file: 0 }]);
+  d.addOneshot("open", [{ x: 0, y: 0, file: 0, xe: 7 }], "idle");
+  d.addOneshot("close", [{ x: 0, y: 1, file: 0, xe: 7 }], "closed");
+  elevatorL.addSprite(e, { x: 0, y: 0 });
+  elevatorL.addSprite(d, { x: 0, y: 0 });
+}
 
 //room machine connected with enum rooms and with position on map for robot
 var roomMap: Record<
   rooms,
   {
     model?: Model;
-    pos: { x: number; y: number };
+    pos: Position;
   }
 > = {
   [rooms.STOR]: { pos: { x: 880 + 160 - 96, y: 816 - 96 } },
@@ -1228,7 +1348,7 @@ var roomMap: Record<
   [rooms.CPT]: { pos: { x: 0, y: 528 - 96 } },
   [rooms.ROCKET]: { pos: { x: 0, y: 448 - 96 } },
 };
-start(); // can be anywhere (after game start)
+start(); // can be anywhere (after game start) setups draw
 var player: Model;
 function start() {
   roomMap[rooms.STOR].model = defineSTOR();
@@ -1237,6 +1357,10 @@ function start() {
   player = definePlayer();
   requestAnimationFrame(draw);
   player.pos = { x: 0, y: 816 - 96 };
+}
+
+function resetDefault(level: number) {
+  // add setups for default levels (json?)
 }
 /*declare global {
   var roomList: string[];

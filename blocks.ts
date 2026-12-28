@@ -130,9 +130,9 @@ export abstract class Block {
   menu: boolean;
   snap?: Snap;
   snapPoints: {
-    i?: { x: number; y: number };
-    o: { x: number; y: number };
-    c?: { x: number; y: number };
+    i?: Position;
+    o: Position;
+    c?: Position;
   } = { i: { x: 0, y: 0 }, o: { x: 0, y: 0 } };
   /**
    * @param x position x
