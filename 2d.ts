@@ -506,7 +506,11 @@ class Model implements drawable {
    */
   customObject: Record<
     string,
-    string | number | boolean | ((...param: any) => number | string | boolean)
+    | string
+    | number
+    | boolean
+    | ((...param: any) => number | string | boolean)
+    | Object
   > = {};
   /**
    * used to for debugging by `console.log`
@@ -633,37 +637,25 @@ class Model implements drawable {
 }
 
 //test
-
-let click = 0;
-canvas.addEventListener("click", (e) => {
-  switch (click) {
-    case 0:
-      //console.log(player.playSync("walkR"));
-      //heat.playSync("run");
-      //stor.playSync("insert-ice");
-      break;
-    case 1:
-      //console.log(player.playSync("idleR"));
-      //heat.playSync("flush");
-      //console.log(stor.playSync("request-fuse"));
-      //gen.customObject.waterLevel = 4;
-      //console.log(gen.playSync("flood"));
-      break;
-    case 2:
-      //heat.playSync("run");
-      //gen.customObject.waterLevel = 3;
-      //gen.playSync("drain");
-      break;
-    case 3:
-      //heat.playSync("flush");
-      break;
-    case 4:
-      //heat.playSync("bottle");
-      click = -1;
-      break;
-  }
-  click++;
-});
+{
+  let click = 0;
+  canvas.addEventListener("click", (e) => {
+    switch (click) {
+      case 0:
+        break;
+      case 1:
+        break;
+      case 2:
+        break;
+      case 3:
+        break;
+      case 4:
+        click = -1;
+        break;
+    }
+    click++;
+  });
+}
 
 function definePlayer() {
   let player = new Model("Player", 0, 0);
@@ -691,6 +683,14 @@ function definePlayer() {
     p.addOneshot("getItemL", [{ x: 0, y: 5, file: 0, xe: 23 }]);
     p.addOneshot("putItemR", [{ x: 0, y: 6, file: 0, xe: 23 }]);
     p.addOneshot("putItemL", [{ x: 0, y: 7, file: 0, xe: 23 }]);
+    p.addFile("./assets/inUse/ROBOT_run.png", 64, 0, 24, 2);
+    p.addAnimation("runR", [{ x: 0, y: 0, file: 1, xe: 23 }]);
+    p.addAnimation("runL", [{ x: 0, y: 1, file: 1, xe: 23 }]);
+    p.addAnimation("srunR", [{ x: 0, y: 0, file: 1, xe: 11 }]);
+    p.addAnimation("srunL", [{ x: 0, y: 1, file: 1, xe: 11 }]);
+    p.addAnimation("qrunR", [{ x: 0, y: 0, file: 1, xe: 5 }]);
+    p.addAnimation("qrunL", [{ x: 0, y: 1, file: 1, xe: 5 }]);
+
     player.addSprite(p, { x: 30, y: 32 });
   }
 
@@ -750,47 +750,81 @@ function definePlayer() {
   //player.addSprite(item, { x: 0, y: 0 });
 
   //let asteroid = new Sprite("heldAsteroid", 32, 32);
+  {
+    player.addSync(
+      "idleL",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "idleL" },
+      { anim: "idleL" },
+    );
+    player.addSync(
+      "idleR",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "idleR" },
+      { anim: "idleR" },
+    );
+    player.addSync(
+      "walkR",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "walkR" },
+      { anim: "walkR" },
+    );
+    player.addSync(
+      "swalkR",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "swalkR" },
+      { anim: "swalkR" },
+    );
+    player.addSync(
+      "qwalkR",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "qwalkR" },
+      { anim: "qwalkR" },
+    );
 
-  player.addSync(
-    "idleL",
-    () => {
-      return [true, false]; // add function for asteroid check
-    },
-    { anim: "idleL" },
-    { anim: "idleL" },
-  );
-  player.addSync(
-    "idleR",
-    () => {
-      return [true, false]; // add function for asteroid check
-    },
-    { anim: "idleR" },
-    { anim: "idleR" },
-  );
-  player.addSync(
-    "walkR",
-    () => {
-      return [true, false]; // add function for asteroid check
-    },
-    { anim: "walkR" },
-    { anim: "walkR" },
-  );
-  player.addSync(
-    "swalkR",
-    () => {
-      return [true, false]; // add function for asteroid check
-    },
-    { anim: "swalkR" },
-    { anim: "swalkR" },
-  );
-  player.addSync(
-    "qwalkR",
-    () => {
-      return [true, false]; // add function for asteroid check
-    },
-    { anim: "qwalkR" },
-    { anim: "qwalkR" },
-  );
+    player.addSync(
+      "walkL",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "walkL" },
+      { anim: "walkL" },
+    );
+    player.addSync(
+      "swalkL",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "swalkL" },
+      { anim: "swalkL" },
+    );
+    player.addSync(
+      "qwalkL",
+      () => {
+        return [true, false]; // add function for asteroid check
+      },
+      { anim: "qwalkL" },
+      { anim: "qwalkL" },
+    );
+
+    player.addSync("runR", true, { anim: "runR" }, {});
+    player.addSync("srunR", true, { anim: "srunR" }, {});
+    player.addSync("qrunR", true, { anim: "qrunR" }, {});
+
+    player.addSync("runL", true, { anim: "runL" }, {});
+    player.addSync("srunL", true, { anim: "srunL" }, {});
+    player.addSync("qrunL", true, { anim: "qrunL" }, {});
+  }
 
   return player;
 } // not completed
@@ -1311,20 +1345,31 @@ function defineGEN() {
 
   return gen;
 }
-function defineElevators(left = true) {
-  let elevatorL = new Model("elevatorL", 656, 96);
+function defineElevators(left = true): [Model, Sprite] {
+  let elevator = new Model(
+    "elevator" + (left ? "L" : "R"),
+    left ? 660 : 1348,
+    500,
+  );
 
-  let e = new Sprite("elevator_cabinL", 72, 96);
-  e.addFile("./assets/inUse/VYTAH_pozadi.png", 72, 0, 1, 1);
+  let e = new Sprite("elevator_cabin" + (left ? "L" : "R"), 72, 102);
+  e.addFile("./assets/inUse/VYTAH_pozadi.png", 72, -6, 1, 1);
   e.addAnimation("idle", [{ x: 0, y: 0, file: 0 }]);
-  let d = new Sprite("elevator_doorL", 72, 96);
+  let d = new Sprite("elevator_door" + (left ? "L" : "R"), 72, 96);
   d.addFile("./assets/inUse/VYTAH_dvere.png", 72, 0, 8, 2);
   d.addAnimation("idle", [{ x: 0, y: 1, file: 0 }]);
   d.addAnimation("closed", [{ x: 0, y: 0, file: 0 }]);
   d.addOneshot("open", [{ x: 0, y: 0, file: 0, xe: 7 }], "idle");
   d.addOneshot("close", [{ x: 0, y: 1, file: 0, xe: 7 }], "closed");
-  elevatorL.addSprite(e, { x: 0, y: 0 });
-  elevatorL.addSprite(d, { x: 0, y: 0 });
+  elevator.addSprite(e, { x: 0, y: 0 });
+  elevator.addSprite(d, { x: 0, y: 0 }, { draw: false });
+
+  elevator.addSync("open", true, {}, { name: "open" });
+  elevator.addSync("close", true, {}, { name: "close" });
+
+  elevator.customObject.pos = { x: elevator.pos.x - 20, y: elevator.pos.y };
+
+  return [elevator, d];
 }
 
 //room machine connected with enum rooms and with position on map for robot
@@ -1341,26 +1386,31 @@ var roomMap: Record<
   [rooms.Ox]: { pos: { x: 0, y: 1136 - 96 } },
   [rooms.HIB]: { pos: { x: 0, y: 1136 - 96 } },
   [rooms.FAB]: { pos: { x: 0, y: 1504 - 96 } },
-  [rooms.CATCH]: { pos: { x: 0, y: 2160 - 96 } },
+  [rooms.CATCH]: { pos: { x: 1500, y: 2160 - 96 } },
   [rooms.RES]: { pos: { x: 0, y: 1504 - 96 } },
-  [rooms.THR]: { pos: { x: 0, y: 1808 - 96 } },
+  [rooms.THR]: { pos: { x: 600, y: 1808 - 96 } },
   [rooms.ASS]: { pos: { x: 0, y: 1504 - 96 } },
-  [rooms.CPT]: { pos: { x: 0, y: 528 - 96 } },
-  [rooms.ROCKET]: { pos: { x: 0, y: 448 - 96 } },
+  [rooms.CPT]: { pos: { x: 1500, y: 528 - 96 } },
+  [rooms.ROCKET]: { pos: { x: 800, y: 448 - 96 } },
 };
+
 start(); // can be anywhere (after game start) setups draw
-var player: Model;
+var player: Model, elevatorL: Model, elevatorR: Model;
 function start() {
   roomMap[rooms.STOR].model = defineSTOR();
   roomMap[rooms.HEAT].model = defineHEAT();
   roomMap[rooms.GEN].model = defineGEN();
+  let doorL: Sprite, doorR: Sprite;
+  [elevatorL, doorL] = defineElevators(true);
+  [elevatorR, doorR] = defineElevators(false);
   player = definePlayer();
+  drawList.push(doorL, doorR);
+  player.pos = { x: 600, y: 448 - 96 };
   requestAnimationFrame(draw);
-  player.pos = { x: 0, y: 816 - 96 };
 }
 
 function resetDefault(level: number) {
-  // add setups for default levels (json?)
+  // add setups for saved values (before play, afteer achieving next level)
 }
 /*declare global {
   var roomList: string[];

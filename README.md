@@ -15,6 +15,8 @@ a website game for purkiada 2027
 - RES: https://alba-rosa.cz/fileStorage/besEAKeQFFMP8BklAuhY
 - THR: https://alba-rosa.cz/fileStorage/eeBUUVbbF7yuHjxkYAeV
 - ASS: https://alba-rosa.cz/fileStorage/YZeSr4dKyUyOjvII1B4G
-- PAD *(jen dlouhá verze)*: https://alba-rosa.cz/fileStorage/y7yRuqagxypNAOAnWS8Z
-- REC *(jen dlouhá verze)*: https://alba-rosa.cz/fileStorage/e5z2aVcvyEDY3tDwU2za
-- REF *(jen dlouhá verze)*: https://alba-rosa.cz/fileStorage/ql9MmE0CgxAqA1d0OJwY
+- PAD _(jen dlouhá verze)_: https://alba-rosa.cz/fileStorage/y7yRuqagxypNAOAnWS8Z
+- REC _(jen dlouhá verze)_: https://alba-rosa.cz/fileStorage/e5z2aVcvyEDY3tDwU2za
+- REF _(jen dlouhá verze)_: https://alba-rosa.cz/fileStorage/ql9MmE0CgxAqA1d0OJwY
+
+all assets created by `Claude Sonnet 5 <https://claude.com/>`
