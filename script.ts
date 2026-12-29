@@ -268,6 +268,7 @@ async function playStep(playlist: Block[]) {
       await goTo((current as GoToBlock).getOption());
   }
   if (log) console.log("step end");
+  playStep(playlist);
 }
 
 function initMenu() {

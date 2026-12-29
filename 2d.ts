@@ -1381,9 +1381,9 @@ var roomMap: Record<
   }
 > = {
   [rooms.STOR]: { pos: { x: 880 + 160 - 96, y: 816 - 96 } },
-  [rooms.GEN]: { pos: { x: 0, y: 816 - 96 } },
+  [rooms.GEN]: { pos: { x: 208, y: 816 - 96 } },
   [rooms.HEAT]: { pos: { x: 0, y: 816 - 96 } },
-  [rooms.Ox]: { pos: { x: 0, y: 1136 - 96 } },
+  [rooms.Ox]: { pos: { x: 340, y: 1136 - 96 } },
   [rooms.HIB]: { pos: { x: 0, y: 1136 - 96 } },
   [rooms.FAB]: { pos: { x: 0, y: 1504 - 96 } },
   [rooms.CATCH]: { pos: { x: 1500, y: 2160 - 96 } },
@@ -1416,6 +1416,6 @@ function resetDefault(level: number) {
   var roomList: string[];
 }
 globalThis.*/
-let roomList: rooms[] = [rooms.STOR];
+let roomList: rooms[] = [rooms.STOR, rooms.GEN, rooms.Ox];
 
 //export {};

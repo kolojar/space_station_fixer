@@ -32,18 +32,12 @@ async function goTo(place: rooms) {
     //call elevator
     let elevator: Model = elevatorL;
     // move to elevator
-    if (log)
-      console.log(
-        "elevator",
-        player.pos.y >= roomMap[rooms.STOR].pos.y &&
-          player.pos.y <= roomMap[rooms.FAB].pos.y,
-        !(place == rooms.CPT || place == rooms.CATCH),
-      );
+    if (log) console.log("elevator");
     if (
       (player.pos.y == roomMap[rooms.ROCKET].pos.y ||
         player.pos.y == roomMap[rooms.THR].pos.y ||
-        (room.pos.x - player.pos.x < 0 && player.pos.x < 1349) ||
-        (room.pos.x - player.pos.x > 0 && player.pos.x < 649)) &&
+        room.pos.x - player.pos.x < 0 ||
+        room.pos.x < elevatorR.pos.x) &&
       !(
         player.pos.y >= roomMap[rooms.STOR].pos.y &&
         player.pos.y <= roomMap[rooms.FAB].pos.y &&
