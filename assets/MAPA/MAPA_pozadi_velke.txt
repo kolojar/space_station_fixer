@@ -1,0 +1,3 @@
+MAPA_pozadi_velke.png 3968x4544 px (native 1x, half of the previous 7936x9088; exactly twice the 1x station map 1984x2272).
+Draw it at (-992, -1136) relative to the station map (MAPA_stanice.png, 1984x2272 at 1x); the map and all its coordinates stay unchanged.
+Replaces MAPA_pozadi.png.

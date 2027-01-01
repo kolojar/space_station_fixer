@@ -20,3 +20,4 @@ a website game for purkiada 2027
 - REF _(jen dlouhá verze)_: https://alba-rosa.cz/fileStorage/ql9MmE0CgxAqA1d0OJwY
 
 all assets created by `Claude Sonnet 5 <https://claude.com/>`
+all ai generated code is labeled with `@author {name and model} <{link}>` in documentation

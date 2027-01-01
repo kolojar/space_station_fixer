@@ -41,9 +41,7 @@ function draw(t: number) {
       //console.log(d.id);
       d.draw();
     }
-    document
-      .getElementById("eventHandler")
-      ?.dispatchEvent(new CustomEvent("clock"));
+    document.getElementById("eventHandler")?.dispatchEvent(new CustomEvent("clock"));
     lastFrame = t;
   }
   requestAnimationFrame(draw);
@@ -79,10 +77,7 @@ class Sprite implements drawable {
     h: number;
   }[] = [];
   //list of all animation sequences (typescript doesn't support objects without predefined keys)
-  animationList = new Map<
-    string,
-    { frames: { x: number; y: number; file: number }[]; nextAnim?: string }
-  >();
+  animationList = new Map<string, { frames: { x: number; y: number; file: number }[]; nextAnim?: string }>();
   animationState = AnimationState.none;
   oneshotList = new Map<
     string,
@@ -143,9 +138,7 @@ class Sprite implements drawable {
       if (!frame.ye) frame.ye = frame.y;
       for (let y = frame.y; y <= frame.ye; y++) {
         for (let x = frame.x; x <= frame.xe; x++) {
-          this.animationList
-            .get(name)!
-            .frames.push({ x: x, y: y, file: frame.file });
+          this.animationList.get(name)!.frames.push({ x: x, y: y, file: frame.file });
         }
       }
     }
@@ -178,9 +171,7 @@ class Sprite implements drawable {
       if (!frame.ye) frame.ye = frame.y;
       for (let y = frame.y; y <= frame.ye; y++) {
         for (let x = frame.x; x <= frame.xe; x++) {
-          this.oneshotList
-            .get(name)!
-            .frames.push({ x: x, y: y, file: frame.file });
+          this.oneshotList.get(name)!.frames.push({ x: x, y: y, file: frame.file });
         }
       }
     }
@@ -222,21 +213,14 @@ class Sprite implements drawable {
    */
   setAnimation(name: string): Return {
     if (!this.animationList.get(name)) return [false, "no: " + name];
-    this.eventHandler.dispatchEvent(
-      new CustomEvent("setAnimation", { detail: { newAnimation: name } }),
-    );
+    this.eventHandler.dispatchEvent(new CustomEvent("setAnimation", { detail: { newAnimation: name } }));
     if (this.animationState == AnimationState.none) {
       this.currentAnimation = name;
       this.animationState = AnimationState.animation;
     } else {
       this.animationQueue.push(name);
     }
-    if (this.log)
-      console.log(
-        this.animationState,
-        this.animationQueue,
-        this.currentAnimation,
-      );
+    if (this.log) console.log(this.animationState, this.animationQueue, this.currentAnimation);
     return [true];
   }
 
@@ -272,20 +256,15 @@ class Sprite implements drawable {
 
     if (
       this.currentOneshot &&
-      (this.animationState == AnimationState.none ||
-        this.animationState == AnimationState.oneshot)
+      (this.animationState == AnimationState.none || this.animationState == AnimationState.oneshot)
     ) {
-      if (this.log)
-        console.log(this.frameIndex, this.currentOneshot, this.animationState);
+      if (this.log) console.log(this.frameIndex, this.currentOneshot, this.animationState);
 
       this.animationState = AnimationState.oneshot;
 
-      let currentFrameInfo = this.oneshotList.get(this.currentOneshot)!.frames[
-        this.frameIndex
-      ]!;
+      let currentFrameInfo = this.oneshotList.get(this.currentOneshot)!.frames[this.frameIndex]!;
 
-      let currentPosInfo =
-        this.oMovement[this.currentOneshot]?.[this.frameIndex];
+      let currentPosInfo = this.oMovement[this.currentOneshot]?.[this.frameIndex];
       if (!currentPosInfo) currentPosInfo = { x: 0, y: 0 };
 
       let currentFileInfo = this.fileList[currentFrameInfo.file];
@@ -306,10 +285,7 @@ class Sprite implements drawable {
       }
 
       this.frameIndex++;
-      if (
-        this.frameIndex >
-        this.oneshotList.get(this.currentOneshot)!.frames.length - 1
-      ) {
+      if (this.frameIndex > this.oneshotList.get(this.currentOneshot)!.frames.length - 1) {
         this.eventHandler.dispatchEvent(
           new CustomEvent("loop", {
             detail: {
@@ -319,9 +295,7 @@ class Sprite implements drawable {
         );
         this.frameIndex = 0;
         let nextAnim = this.oneshotList.get(this.currentOneshot)!.nextAnim;
-        let nextOneshot = this.oneshotList.get(
-          this.currentOneshot,
-        )!.nextOneshot;
+        let nextOneshot = this.oneshotList.get(this.currentOneshot)!.nextOneshot;
         delete this.currentOneshot;
         this.animationState = AnimationState.none;
         if (this.oneshotWait.os && this.oneshotWait.remain <= 0) {
@@ -332,17 +306,10 @@ class Sprite implements drawable {
         if (nextAnim) this.setAnimation(nextAnim);
         if (nextOneshot) this.setOneshot(nextOneshot);
       }
-    } else if (
-      this.animationState == AnimationState.none ||
-      this.animationState == AnimationState.animation
-    ) {
+    } else if (this.animationState == AnimationState.none || this.animationState == AnimationState.animation) {
       if (this.log) {
         console.log("animation", this.animationState, this.currentAnimation);
-        console.log(
-          this.frameIndex,
-          this.animationList.get(this.currentAnimation),
-          this.animationList,
-        );
+        console.log(this.frameIndex, this.animationList.get(this.currentAnimation), this.animationList);
       }
       this.animationState = AnimationState.animation;
 
@@ -351,18 +318,14 @@ class Sprite implements drawable {
           this.animationList,
           this.animationList.get(this.currentAnimation),
           this.animationList.get(this.currentAnimation)!.frames,
-          this.animationList.get(this.currentAnimation)!.frames[
-            this.frameIndex
-          ],
+          this.animationList.get(this.currentAnimation)!.frames[this.frameIndex],
         );
-      let currentFrameInfo = this.animationList.get(this.currentAnimation)
-        ?.frames[this.frameIndex];
+      let currentFrameInfo = this.animationList.get(this.currentAnimation)?.frames[this.frameIndex];
       if (!currentFrameInfo) {
         return;
       }
 
-      let currentPosInfo =
-        this.aMovement[this.currentAnimation]?.[this.frameIndex];
+      let currentPosInfo = this.aMovement[this.currentAnimation]?.[this.frameIndex];
       if (!currentPosInfo) currentPosInfo = { x: 0, y: 0 };
 
       let currentFileInfo = this.fileList[currentFrameInfo.file];
@@ -381,10 +344,7 @@ class Sprite implements drawable {
       }
 
       this.frameIndex++;
-      if (
-        this.frameIndex >
-        this.animationList.get(this.currentAnimation)!.frames!.length - 1
-      ) {
+      if (this.frameIndex > this.animationList.get(this.currentAnimation)!.frames!.length - 1) {
         this.eventHandler.dispatchEvent(
           new CustomEvent("loop", {
             detail: {
@@ -504,14 +464,8 @@ class Model implements drawable {
    *
    * can be used for specifying {@link syncList} names
    */
-  customObject: Record<
-    string,
-    | string
-    | number
-    | boolean
-    | ((...param: any) => number | string | boolean)
-    | Object
-  > = {};
+  customObject: Record<string, string | number | boolean | ((...param: any) => number | string | boolean) | Object> =
+    {};
   /**
    * used to for debugging by `console.log`
    * @defaultValue false
@@ -573,24 +527,17 @@ class Model implements drawable {
     let sync = this.syncList.get(name);
     let playDiff: boolean[] | undefined;
     if (!sync) return [false, "no sync"];
-    if (typeof sync.play === "boolean" && !sync.play)
-      return [false, "play, false"];
+    if (typeof sync.play === "boolean" && !sync.play) return [false, "play, false"];
     if (typeof sync.play === "function") {
       let res = sync.play();
-      if (
-        typeof res != "boolean" &&
-        res.some((v) => v === true) &&
-        res.length == sync.list.length
-      ) {
+      if (this.log) console.log(res, typeof res);
+      if (typeof res != "boolean" && res.some((v) => v === true) && res.length == sync.list.length) {
         playDiff = res;
-      } else if (typeof res === "boolean" && !res)
-        return [false, "play(), false"];
-      else return [false, "play()[], false | short"];
+      } else if (typeof res === "boolean" && !res) return [false, "play(), false"];
+      else if (typeof res != "boolean") return [false, "play()[], false | short"];
     }
 
-    this.eventHandler.dispatchEvent(
-      new CustomEvent("playSync", { detail: { sync: name, play: playDiff } }),
-    );
+    this.eventHandler.dispatchEvent(new CustomEvent("playSync", { detail: { sync: name, play: playDiff } }));
     let drawableSprites = this.getDrawableSprites();
     for (let i = 0; i < drawableSprites.length; i++) {
       if (!sync.list[i] || (playDiff && !playDiff[i])) continue;
@@ -625,6 +572,7 @@ class Model implements drawable {
   /**
    * loops through {@link spriteList} and returns {@link SpriteObj| SpriteObj[]} without {@link Sprite | sprites}
    * specified by draw option in {@link Model.addSprite}
+   *
    * @returns drawable {@link SpriteObj | sprites}
    */
   getDrawableSprites(): SpriteObj[] {
@@ -848,57 +796,20 @@ function defineHEAT() {
   tank.addOneshot("fill6", [{ x: 0, y: 14, file: 0, xe: 23 }], "idle6");
   tank.addOneshot("fill7", [{ x: 0, y: 15, file: 0, xe: 23 }], "idle7");
   tank.addOneshot("fill8", [{ x: 0, y: 16, file: 0, xe: 23 }], "idle8");
-  tank.addOneshot(
-    "spill8",
-    [{ x: 0, y: 17, file: 0, xe: 23, ye: 18 }],
-    "idle6",
-  );
-  tank.addOneshot(
-    "spill7",
-    [{ x: 0, y: 19, file: 0, xe: 23, ye: 20 }],
-    "idle5",
-  );
-  tank.addOneshot(
-    "spill6",
-    [{ x: 0, y: 21, file: 0, xe: 23, ye: 22 }],
-    "idle4",
-  );
-  tank.addOneshot(
-    "spill5",
-    [{ x: 0, y: 23, file: 0, xe: 23, ye: 24 }],
-    "idle3",
-  );
-  tank.addOneshot(
-    "spill4",
-    [{ x: 0, y: 25, file: 0, xe: 23, ye: 26 }],
-    "idle2",
-  );
-  tank.addOneshot(
-    "spill3",
-    [{ x: 0, y: 27, file: 0, xe: 23, ye: 28 }],
-    "idle1",
-  );
-  tank.addOneshot(
-    "spill2",
-    [{ x: 0, y: 29, file: 0, xe: 23, ye: 30 }],
-    "idle0",
-  );
+  tank.addOneshot("spill8", [{ x: 0, y: 17, file: 0, xe: 23, ye: 18 }], "idle6");
+  tank.addOneshot("spill7", [{ x: 0, y: 19, file: 0, xe: 23, ye: 20 }], "idle5");
+  tank.addOneshot("spill6", [{ x: 0, y: 21, file: 0, xe: 23, ye: 22 }], "idle4");
+  tank.addOneshot("spill5", [{ x: 0, y: 23, file: 0, xe: 23, ye: 24 }], "idle3");
+  tank.addOneshot("spill4", [{ x: 0, y: 25, file: 0, xe: 23, ye: 26 }], "idle2");
+  tank.addOneshot("spill3", [{ x: 0, y: 27, file: 0, xe: 23, ye: 28 }], "idle1");
+  tank.addOneshot("spill2", [{ x: 0, y: 29, file: 0, xe: 23, ye: 30 }], "idle0");
   tank.setAnimation("idle0");
 
   let heater = new Sprite("HEAT_L", 168, 128);
   heater.addFile("./assets/inUse/HEAT_L_water.png", 168, 0, 24, 6);
   heater.addAnimation("idle", [{ x: 0, y: 0, file: 0, xe: 23 }]);
-  heater.addOneshot(
-    "insertIce",
-    [{ x: 0, y: 1, file: 0, xe: 23 }],
-    undefined,
-    "heat",
-  );
-  heater.addOneshot(
-    "heat",
-    [{ x: 0, y: 2, file: 0, xe: 23, ye: 3 }],
-    "idleFull",
-  );
+  heater.addOneshot("insertIce", [{ x: 0, y: 1, file: 0, xe: 23 }], undefined, "heat");
+  heater.addOneshot("heat", [{ x: 0, y: 2, file: 0, xe: 23, ye: 3 }], "idleFull");
   heater.addOneshot("flush", [{ x: 0, y: 4, file: 0, xe: 23 }], "idle");
   heater.addAnimation("idleFull", [{ x: 0, y: 5, file: 0, xe: 23 }]);
   heater.addAnimation("empty", [{ x: 0, y: 6, file: 0, xe: 23 }]);
@@ -940,23 +851,13 @@ function defineSTOR() {
 
   storage.addFile("./assets/inUse/STOR_idle.png", 240, 0, 24, 18);
   storage.addAnimation("idle", [{ x: 0, y: 13, file: 0, xe: 23, ye: 14 }]);
-  storage.addOneshot(
-    "closeDoor",
-    [{ x: 0, y: 1, file: 0, xe: 23, ye: 2 }],
-    "idle",
-  );
+  storage.addOneshot("closeDoor", [{ x: 0, y: 1, file: 0, xe: 23, ye: 2 }], "idle");
   //storage.addOneshot("idle1", [{ x: 0, y: 3, file: 0, xe: 23, ye: 3 }], "idle");
   //storage.addOneshot("idle2", [{ x: 0, y: 5, file: 0, xe: 23, ye: 6 }], "idle");
   //storage.addOneshot("idle3", [{ x: 0, y: 8, file: 0, xe: 23, ye: 9 }], "idle");
 
   function addItemToStorage(item: string, lStor = stor) {
-    lStor.spriteList[0]!.sprite.addFile(
-      "./assets/inUse/STOR_" + item + ".png",
-      240,
-      0,
-      24,
-      10,
-    );
+    lStor.spriteList[0]!.sprite.addFile("./assets/inUse/STOR_" + item + ".png", 240, 0, 24, 10);
 
     lStor.spriteList[0]!.sprite.addOneshot(
       "request-" + item,
@@ -1027,6 +928,128 @@ function defineSTOR() {
   co.fuse = 1;
 
   return stor;
+}
+function defineOx() {
+  let ox = new Model("Ox", 256 + 288 / 2 - 176 / 2, 1138 - 128, true);
+  let separator = new Sprite("separator", 176, 128);
+  {
+    separator.addFile("./assets/inUse/OX_HLAVNI.png", 176, 0, 24, 12);
+    separator.addAnimation("off", [{ x: 0, y: 0, file: 0, xe: 23 }]);
+    separator.setAnimation("off");
+    separator.addOneshot("fill", [{ x: 0, y: 1, file: 0, xe: 23 }], "idle");
+    separator.addAnimation("idle", [{ x: 0, y: 2, file: 0, xe: 23 }]);
+    separator.addOneshot("work", [{ x: 0, y: 7, file: 0, xe: 23, ye: 10 }], "off");
+    ox.addSprite(separator, { x: 0, y: 0 });
+  }
+
+  let oxygen = new Sprite("ox_oxygen_tank", 40, 128);
+  {
+    oxygen.addFile("./assets/inUse/OX_NADRZ_KYSLIK.png", 40, 0, 24, 27);
+    oxygen.addAnimation("idle0", [{ x: 0, y: 0, file: 0, xe: 23 }]);
+    oxygen.setAnimation("idle0");
+    oxygen.addAnimation("idle1", [{ x: 0, y: 1, file: 0, xe: 23 }]);
+    oxygen.addAnimation("idle2", [{ x: 0, y: 2, file: 0, xe: 23 }]);
+    oxygen.addAnimation("idle3", [{ x: 0, y: 3, file: 0, xe: 23 }]);
+    oxygen.addAnimation("idle4", [{ x: 0, y: 4, file: 0, xe: 23 }]);
+    oxygen.addOneshot("drain2", [{ x: 0, y: 9, file: 0, xe: 23 }], "idle0");
+    oxygen.addOneshot("drain3", [{ x: 0, y: 10, file: 0, xe: 23 }], "idle1");
+    oxygen.addOneshot("drain4", [{ x: 0, y: 11, file: 0, xe: 23 }], "idle2");
+    oxygen.addOneshot("work0", [{ x: 0, y: 12, file: 0, xe: 23, ye: 15 }], "idle1");
+    oxygen.addOneshot("work1", [{ x: 0, y: 16, file: 0, xe: 23, ye: 19 }], "idle2");
+    oxygen.addOneshot("work2", [{ x: 0, y: 20, file: 0, xe: 23, ye: 23 }], "idle3");
+    oxygen.addOneshot("work3", [{ x: 0, y: 24, file: 0, xe: 23, ye: 27 }], "idle4");
+    ox.addSprite(oxygen, { x: 0, y: 0 });
+  }
+  let hydrogen = new Sprite("ox_hydrogen_tank", 40, 128);
+  {
+    hydrogen.addFile("./assets/inUse/OX_NADRZ_VODIK.png", 40, 0, 24, 28);
+    hydrogen.addAnimation("idle0", [{ x: 0, y: 0, file: 0, xe: 23 }]);
+    hydrogen.setAnimation("idle0");
+    hydrogen.addAnimation("idle1", [{ x: 0, y: 1, file: 0, xe: 23 }]);
+    hydrogen.addAnimation("idle2", [{ x: 0, y: 2, file: 0, xe: 23 }]);
+    hydrogen.addAnimation("idle3", [{ x: 0, y: 3, file: 0, xe: 23 }]);
+    hydrogen.addAnimation("idle4", [{ x: 0, y: 4, file: 0, xe: 23 }]);
+    hydrogen.addOneshot("drain1", [{ x: 0, y: 12, file: 0, xe: 23 }], "idle0");
+    hydrogen.addOneshot("drain2", [{ x: 0, y: 11, file: 0, xe: 23 }], "idle1");
+    hydrogen.addOneshot("drain3", [{ x: 0, y: 10, file: 0, xe: 23 }], "idle2");
+    hydrogen.addOneshot("drain4", [{ x: 0, y: 9, file: 0, xe: 23 }], "idle3");
+    hydrogen.addOneshot("work0", [{ x: 0, y: 13, file: 0, xe: 23, ye: 16 }], "idle1");
+    hydrogen.addOneshot("work1", [{ x: 0, y: 17, file: 0, xe: 23, ye: 20 }], "idle2");
+    hydrogen.addOneshot("work2", [{ x: 0, y: 21, file: 0, xe: 23, ye: 27 }], "idle3");
+    hydrogen.addOneshot("work3", [{ x: 0, y: 25, file: 0, xe: 23, ye: 28 }], "idle4");
+    ox.addSprite(hydrogen, { x: 176 - 40, y: 0 });
+  }
+
+  let co = ox.customObject;
+  co.water = false;
+  co.hydrogen = 0;
+  co.oxygen = 0;
+
+  co.riseO = () => {
+    return (co.oxygen as number)++;
+  };
+  co.lowerO = () => {
+    (co.oxygen as number) -= 2;
+    return (co.oxygen as number) + 2;
+  };
+
+  co.riseH = () => {
+    return (co.hydrogen as number)++;
+  };
+  co.lowerH = () => {
+    return (co.hydrogen as number)--;
+  };
+
+  ox.addSync(
+    "fill",
+    () => {
+      if (!co.water) {
+        co.water = true;
+        return true;
+      }
+      return false;
+    },
+    { name: "fill" },
+    {},
+    {},
+  );
+
+  ox.addSync(
+    "work",
+    () => {
+      if (co.oxygen == 4 || co.hydrogen == 4 || !co.water) {
+        return false;
+      }
+      co.water = false;
+      return true;
+    },
+    { name: "work" },
+    { name: "work{riseO}" },
+    { name: "work{riseH}" },
+  );
+
+  ox.addSync(
+    "drainO",
+    () => {
+      if ((co.oxygen as number) <= 1) return false;
+      return true;
+    },
+    {},
+    { name: "drain{lowerO}" },
+    {},
+  );
+  ox.addSync(
+    "drainH",
+    () => {
+      if ((co.hydrogen as number) < 1) return false;
+      return true;
+    },
+    {},
+    {},
+    { name: "drain{lowerH}" },
+  );
+
+  return ox;
 }
 function defineGEN() {
   let hold = new Sprite("generator_holder", 136, 107);
@@ -1139,29 +1162,13 @@ function defineGEN() {
     water.addOneshot("drain3", [{ x: 0, y: 10, file: 0, xe: 47 }], "idle1");
     water.addOneshot("drain2", [{ x: 0, y: 11, file: 0, xe: 47 }], "idle0");
     water.addFile("./assets/inUse/WATER_dlouhe_plneni_1.png", 176, 0, 24, 9);
-    water.addOneshot(
-      "slowFill0",
-      [{ x: 0, y: 0, file: 1, xe: 23, ye: 9 }],
-      "idle1",
-    );
+    water.addOneshot("slowFill0", [{ x: 0, y: 0, file: 1, xe: 23, ye: 9 }], "idle1");
     water.addFile("./assets/inUse/WATER_dlouhe_plneni_2.png", 176, 0, 24, 9);
-    water.addOneshot(
-      "slowFill1",
-      [{ x: 0, y: 0, file: 2, xe: 23, ye: 9 }],
-      "idle2",
-    );
+    water.addOneshot("slowFill1", [{ x: 0, y: 0, file: 2, xe: 23, ye: 9 }], "idle2");
     water.addFile("./assets/inUse/WATER_dlouhe_plneni_3.png", 176, 0, 24, 9);
-    water.addOneshot(
-      "slowFill2",
-      [{ x: 0, y: 0, file: 3, xe: 23, ye: 9 }],
-      "idle3",
-    );
+    water.addOneshot("slowFill2", [{ x: 0, y: 0, file: 3, xe: 23, ye: 9 }], "idle3");
     water.addFile("./assets/inUse/WATER_dlouhe_plneni_4.png", 176, 0, 24, 9);
-    water.addOneshot(
-      "slowFill3",
-      [{ x: 0, y: 0, file: 4, xe: 23, ye: 9 }],
-      "idle4",
-    );
+    water.addOneshot("slowFill3", [{ x: 0, y: 0, file: 4, xe: 23, ye: 9 }], "idle4");
     gen.addSprite(water, { x: 70, y: 113 });
   }
 
@@ -1169,61 +1176,17 @@ function defineGEN() {
   {
     generator.addFile("./assets/claude4/GENERATOR_idle.png", 112, 0, 16, 3);
     generator.addAnimation("idle", [{ x: 0, y: 0, file: 0, xe: 15, ye: 2 }]);
-    generator.addFile(
-      "./assets/claude4/GENERATOR_odvodneni.png",
-      112,
-      0,
-      16,
-      3,
-    );
-    generator.addOneshot(
-      "drain",
-      [{ x: 0, y: 0, file: 1, xe: 15, ye: 2 }],
-      "off",
-    );
-    generator.addFile(
-      "./assets/claude4/GENERATOR_plny_vykon.png",
-      112,
-      0,
-      16,
-      3,
-    );
-    generator.addAnimation("highOutput", [
-      { x: 0, y: 0, file: 2, xe: 15, ye: 2 },
-    ]);
+    generator.addFile("./assets/claude4/GENERATOR_odvodneni.png", 112, 0, 16, 3);
+    generator.addOneshot("drain", [{ x: 0, y: 0, file: 1, xe: 15, ye: 2 }], "off");
+    generator.addFile("./assets/claude4/GENERATOR_plny_vykon.png", 112, 0, 16, 3);
+    generator.addAnimation("highOutput", [{ x: 0, y: 0, file: 2, xe: 15, ye: 2 }]);
     generator.addFile("./assets/claude4/GENERATOR_start.png", 112, 0, 16, 3);
-    generator.addOneshot(
-      "start",
-      [{ x: 0, y: 0, file: 3, xe: 15, ye: 2 }],
-      "idle",
-    );
-    generator.addFile(
-      "./assets/claude4/GENERATOR_vypnuti_dosel_vodik.png",
-      112,
-      0,
-      16,
-      3,
-    );
-    generator.addOneshot(
-      "empty",
-      [{ x: 0, y: 0, file: 4, xe: 15, ye: 2 }],
-      "off",
-    );
-    generator.addFile(
-      "./assets/claude4/GENERATOR_vypnuto_idle.png",
-      112,
-      0,
-      16,
-      3,
-    );
+    generator.addOneshot("start", [{ x: 0, y: 0, file: 3, xe: 15, ye: 2 }], "idle");
+    generator.addFile("./assets/claude4/GENERATOR_vypnuti_dosel_vodik.png", 112, 0, 16, 3);
+    generator.addOneshot("empty", [{ x: 0, y: 0, file: 4, xe: 15, ye: 2 }], "off");
+    generator.addFile("./assets/claude4/GENERATOR_vypnuto_idle.png", 112, 0, 16, 3);
     generator.addAnimation("off", [{ x: 0, y: 0, file: 5, xe: 15, ye: 2 }]);
-    generator.addFile(
-      "./assets/claude4/GENERATOR_zaplaveni.png",
-      112,
-      0,
-      16,
-      3,
-    );
+    generator.addFile("./assets/claude4/GENERATOR_zaplaveni.png", 112, 0, 16, 3);
     generator.addOneshot(
       "flood",
       [
@@ -1233,13 +1196,7 @@ function defineGEN() {
       ],
       "flooded",
     );
-    generator.addFile(
-      "./assets/claude4/GENERATOR_zaplaveno_smycka.png",
-      112,
-      0,
-      16,
-      3,
-    );
+    generator.addFile("./assets/claude4/GENERATOR_zaplaveno_smycka.png", 112, 0, 16, 3);
     generator.addAnimation("flooded", [{ x: 0, y: 0, file: 7, xe: 15, ye: 2 }]);
     gen.addSprite(generator, { x: 104, y: 6 });
   }
@@ -1346,11 +1303,7 @@ function defineGEN() {
   return gen;
 }
 function defineElevators(left = true): [Model, Sprite] {
-  let elevator = new Model(
-    "elevator" + (left ? "L" : "R"),
-    left ? 660 : 1348,
-    500,
-  );
+  let elevator = new Model("elevator" + (left ? "L" : "R"), left ? 660 : 1348, 500);
 
   let e = new Sprite("elevator_cabin" + (left ? "L" : "R"), 72, 102);
   e.addFile("./assets/inUse/VYTAH_pozadi.png", 72, -6, 1, 1);
@@ -1400,6 +1353,7 @@ function start() {
   roomMap[rooms.STOR].model = defineSTOR();
   roomMap[rooms.HEAT].model = defineHEAT();
   roomMap[rooms.GEN].model = defineGEN();
+  roomMap[rooms.Ox].model = defineOx();
   let doorL: Sprite, doorR: Sprite;
   [elevatorL, doorL] = defineElevators(true);
   [elevatorR, doorR] = defineElevators(false);
